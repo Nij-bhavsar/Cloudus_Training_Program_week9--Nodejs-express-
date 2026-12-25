@@ -1,0 +1,75 @@
+{
+  "info": {
+    "name": "Service Desk Management API",
+    "description": "Week 9 in-memory Service Desk API request collection. Replace collection ID variables after creating records. Authentication and role checks follow the Week 9 learning boundary described in PROJECT_GUIDE.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "customerId", "value": "replace-after-register" },
+    { "key": "agentId", "value": "replace-with-agent-id" },
+    { "key": "ticketId", "value": "replace-after-create-ticket" },
+    { "key": "categoryId", "value": "replace-after-create-category" },
+    { "key": "commentId", "value": "replace-after-create-comment" },
+    { "key": "userId", "value": "replace-with-user-id" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        { "name": "Register customer", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Asha Rao\",\n  \"email\": \"asha@example.com\",\n  \"password\": \"LearnDesk9!\",\n  \"role\": \"customer\"\n}" }, "url": "{{baseUrl}}/api/auth/register", "description": "Success: expect 201 and no password in data. Failure cases to run: duplicate email, malformed email, missing password (400)." } },
+        { "name": "Login", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"asha@example.com\",\n  \"password\": \"LearnDesk9!\"\n}" }, "url": "{{baseUrl}}/api/auth/login", "description": "Success: expect 200 and no password in response. Failure cases: wrong password or unknown email (401 or your documented consistent auth failure status)." } },
+        { "name": "Logout", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{}" }, "url": "{{baseUrl}}/api/auth/logout", "description": "Test the behavior supported by your in-memory login/session design. Logout has no meaningful session effect unless your implementation tracks one." } }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        { "name": "Get my profile", "request": { "method": "GET", "url": "{{baseUrl}}/api/users/me", "description": "Success: expect 200 and no password. If authentication is implemented, also try without credentials and expect 401." } },
+        { "name": "Update my profile", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Asha R.\",\n  \"phone\": \"555-0101\",\n  \"profile\": \"Customer needing account support\"\n}" }, "url": "{{baseUrl}}/api/users/me", "description": "Success: expect 200 with updated profile. Failure: invalid field type or blank required name should be 400." } },
+        { "name": "Get user by ID", "request": { "method": "GET", "url": "{{baseUrl}}/api/users/{{userId}}", "description": "Success: expect 200 and no password. Failure: unknown ID should be 404. Document the Week 9 admin authorization boundary accurately." } },
+        { "name": "Update user role", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"role\": \"agent\"\n}" }, "url": "{{baseUrl}}/api/users/{{userId}}/role", "description": "Success: expect 200. Failure: unsupported role should be 400 and unknown user 404. Document admin authorization limitations." } }
+      ]
+    },
+    {
+      "name": "Tickets",
+      "item": [
+        { "name": "Create ticket", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"subject\": \"Unable to log in\",\n  \"description\": \"Password reset does not arrive\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"priority\": \"high\",\n  \"customerId\": \"{{customerId}}\"\n}" }, "url": "{{baseUrl}}/api/tickets", "description": "Success: expect 201, status open, timestamps, and an ID; save ID as ticketId. Failures: missing subject, invalid priority, invalid category reference (400)." } },
+        { "name": "List tickets", "request": { "method": "GET", "url": "{{baseUrl}}/api/tickets", "description": "Success: expect 200 and a data array." } },
+        { "name": "Filter, search, and paginate tickets", "request": { "method": "GET", "url": "{{baseUrl}}/api/tickets?status=open&priority=high&search=login&page=1&limit=10", "description": "Success: verify filters/search and documented pagination shape. Failures: page=0, negative page, or nonnumeric limit should be 400. Also test each query filter independently." } },
+        { "name": "Get ticket", "request": { "method": "GET", "url": "{{baseUrl}}/api/tickets/{{ticketId}}", "description": "Success: expect 200. Failure: unknown ID should be 404." } },
+        { "name": "Update ticket", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"subject\": \"Login reset email missing\",\n  \"description\": \"Still not receiving the email\",\n  \"priority\": \"medium\"\n}" }, "url": "{{baseUrl}}/api/tickets/{{ticketId}}", "description": "Success: expect 200 and updatedAt change. Failures: invalid priority (400), unknown ID (404)." } },
+        { "name": "Delete ticket", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/tickets/{{ticketId}}", "description": "Success: use a documented 200 or 204 convention. Repeating the delete should return 404. Run after comment/history checks if related records are removed." } }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        { "name": "Create category", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Billing\"\n}" }, "url": "{{baseUrl}}/api/categories", "description": "Success: expect 201; save ID as categoryId. Failures: missing/blank name and duplicate name (400)." } },
+        { "name": "List categories", "request": { "method": "GET", "url": "{{baseUrl}}/api/categories", "description": "Success: expect 200 and data array." } },
+        { "name": "Get category", "request": { "method": "GET", "url": "{{baseUrl}}/api/categories/{{categoryId}}", "description": "Success: expect 200. Failure: unknown ID should be 404." } },
+        { "name": "Update category", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Billing Support\"\n}" }, "url": "{{baseUrl}}/api/categories/{{categoryId}}", "description": "Success: expect 200 and updated name/timestamp. Failures: blank or duplicate name (400), unknown ID (404)." } },
+        { "name": "Delete category", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/categories/{{categoryId}}", "description": "First reference this category from a ticket; deletion should fail with 400. An unused category can be deleted successfully; repeating deletion should return 404." } }
+      ]
+    },
+    {
+      "name": "Comments",
+      "item": [
+        { "name": "Add public comment", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"userId\": \"{{customerId}}\",\n  \"message\": \"I can provide more details\",\n  \"isInternal\": false\n}" }, "url": "{{baseUrl}}/api/tickets/{{ticketId}}/comments", "description": "Success: expect 201; save comment ID as commentId. Failures: blank message (400), unknown ticket (404)." } },
+        { "name": "Add internal comment (agent exercise)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"userId\": \"{{agentId}}\",\n  \"message\": \"Check mail delivery logs\",\n  \"isInternal\": true\n}" }, "url": "{{baseUrl}}/api/tickets/{{ticketId}}/comments", "description": "Exercise internal comment creation. Week 9 defers complete role checks and customer hiding of internal comments; do not claim these protections unless implemented and tested." } },
+        { "name": "List ticket comments", "request": { "method": "GET", "url": "{{baseUrl}}/api/tickets/{{ticketId}}/comments", "description": "Success: expect 200 with comments for this ticket. Unknown ticket should be 404. If role filtering is implemented, test customers cannot see internal comments." } },
+        { "name": "Update comment", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"message\": \"Additional details: this affects two users\"\n}" }, "url": "{{baseUrl}}/api/comments/{{commentId}}", "description": "Success: expect 200 and changed message. Try blank message and unknown ID. If ownership checks are implemented, test another user's comment is denied." } },
+        { "name": "Delete comment", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/comments/{{commentId}}", "description": "Success: expect documented successful delete. Repeat and expect 404. If ownership checks are implemented, test another user's comment is denied." } }
+      ]
+    },
+    {
+      "name": "Agents and Status",
+      "item": [
+        { "name": "Assign ticket", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"agentId\": \"{{agentId}}\"\n}" }, "url": "{{baseUrl}}/api/tickets/{{ticketId}}/assign", "description": "Success: expect 200 and assignedAgentId. Test unknown ticket/agent (404 or documented 400). Admin authorization is within the stated learning boundary." } },
+        { "name": "List my assigned tickets", "request": { "method": "GET", "url": "{{baseUrl}}/api/agents/me/tickets", "description": "Success: expect 200 and tickets assigned to current agent. If the learning version has no real identity/session, document how agent identity is selected; do not fake protected behavior." } },
+        { "name": "Update ticket status", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"in_progress\"\n}" }, "url": "{{baseUrl}}/api/tickets/{{ticketId}}/status", "description": "Success: expect 200 and updated status/history. Failures: unsupported status and disallowed transition (400)." } },
+        { "name": "Get status history", "request": { "method": "GET", "url": "{{baseUrl}}/api/tickets/{{ticketId}}/history", "description": "Success: after a status change, expect history with old/new status and timestamps. Unknown ticket should be 404." } }
+      ]
+    }
+  ]
+}
