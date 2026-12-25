@@ -3,8 +3,8 @@ import {
     getAllCategories,
     getCategoryById,
     createCategory,
-    // updateCategory,
-    // deleteCategory
+    updateCategory,
+    deleteCategory
 } from '../controllers/category.controller.js'
 
 const router = express.Router();
@@ -18,10 +18,10 @@ router.get("/:id", getCategoryById);
 // for creating category
 router.post("/", createCategory);
 
-// // for updating the category
-// router.put("/:id", updateCategory);
+// for updating the category
+router.put("/:id", updateCategory);
 
-// // for deleting category
-// router.delete("/:id", deleteCategory);
+// for deleting category
+router.delete("/:id", deleteCategory);
 
 export default router;

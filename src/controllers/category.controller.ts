@@ -21,15 +21,15 @@ function getCategoryById(_req: Request, _res: Response) {
         (item) => item.id === categoryId
     );
 
-     if(!category) {
-        throw new ApiError(404, 'Category not found');
+    if(!category) {
+        throw new ApiError(404, `Category does not exist`);
     }
 
     return sendSuccess(_res, 200, "Category retrieved successfully", category);
 }
 
 // to create category function
-function createCategory (req: Request, res: Request) {
+function createCategory (req: Request, res: Response) {
     const {name} = req.body;
 
     // to validate the category name
@@ -42,7 +42,7 @@ function createCategory (req: Request, res: Request) {
 
     // check for duplicate category
     const isDuplicate = categories.some(
-        (item) => item.name.toLowerCase() === categoryName.toLocaleLowerCase()
+        (item) => item.name.toLowerCase() === categoryName.toLowerCase()
     );
 
     if(isDuplicate) {
@@ -67,10 +67,73 @@ function createCategory (req: Request, res: Request) {
     return sendSuccess(res, 201,"Category created successfully", newCategory)
 }
 
+// update category function
+
+function updateCategory (req: Request, res: Response) {
+    const categoryId = Number(req.params.id);
+
+    if(!Number.isInteger(categoryId) || categoryId <= 0) {
+        throw new ApiError(400, 'invalid category');
+    }
+
+    const category = categories.find(c => c.id === categoryId);
+
+    if(!category) {
+        throw new ApiError(404, 'Category does not exist!');
+    }
+
+    const {name} =req.body;
+    
+    // validates the category name
+    if(typeof name !== 'string' || !name.trim()) {
+        throw new ApiError(400, 'Category name is required');
+    }
+
+    const categoryName = name.trim();
+
+    const isDuplicate = categories.some(
+        (item) => 
+            item.id !== categoryId &&
+            item.name.toLowerCase() === categoryName.toLocaleLowerCase()
+    );
+
+    if(isDuplicate) {
+        throw new ApiError(409, 'category is already exists');
+    }
+
+    category.name = categoryName;
+
+    return sendSuccess(res, 200, 'Category is modified!', categoryName);
+}
+
+// delete category function
+function deleteCategory(req: Request, res: Response) {
+    const categoryId = Number(req.params.id);
+
+    // validates the id
+    if(!Number.isInteger(categoryId) || categoryId <= 0) {
+        throw new ApiError(400, 'invalid category');
+    }
+
+    const category = categories.find(item => item.id === categoryId);
+
+    if(!category) {
+        throw new ApiError(404, 'Category does not exist');
+    }
+
+    // find the category index
+    const index = categories.findIndex((item) => item.id === categoryId);
+
+    // deletes the category
+    const deleteCategory = categories.splice(index, 1);
+
+    return sendSuccess(res, 200, 'Category deleted successfully', deleteCategory[0] );
+}
+
 export {
     getAllCategories,
     getCategoryById,
-    createCategory
-    // updateCategory,
-    // deleteCategory
+    createCategory,
+    updateCategory,
+    deleteCategory
 };
