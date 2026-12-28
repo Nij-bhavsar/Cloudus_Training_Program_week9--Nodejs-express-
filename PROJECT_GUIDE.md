@@ -6,9 +6,35 @@ This guide is a build plan, not a finished project. Use the sample Category cont
 
 You are building an Express API for a small service desk. A client (for example, Postman or a future frontend) sends an HTTP request. Express matches a route, middleware checks or prepares the request, a controller applies the business rules, in-memory arrays hold the data, and the server sends a JSON response.
 
-```text
-Postman request -> route -> middleware -> controller -> in-memory store
-                                      <- JSON response <---------------
+### Modules at a glance
+
+| Module | Main responsibility | Typical routes/files |
+|---|---|---|
+| Auth | Learning-stage registration, login, and logout behavior. | `src/routes/auth.routes.ts`, `src/controllers/auth.controller.ts` |
+| Users | Profile read/update, user lookup, and role update. | `src/routes/user.routes.ts`, `src/controllers/user.controller.ts` |
+| Tickets | Ticket CRUD, filtering, search, pagination, assignment, status changes, and history. | `src/routes/ticket.routes.ts`, `src/controllers/ticket.controller.ts` |
+| Categories | Category CRUD and protection against deleting categories used by tickets. | `src/routes/category.routes.ts`, `src/controllers/category.controller.ts` |
+| Comments | Comment add/list/update/delete and ticket/comment relationship checks. | `src/routes/comment.routes.ts`, `src/controllers/comment.controller.ts` |
+| Agents and Status | Assigned-ticket views, agent assignment, status transitions, and status history. | `src/routes/agent.routes.ts`, ticket and agent controllers |
+| Cross-cutting | App setup, global middleware, shared store/helpers, validation, authentication boundary, logging, and centralized errors. | `src/app.ts`, `server.ts`, `src/middleware/*`, `src/data/store.ts`, `src/utils/*` |
+
+### Request flow diagram
+
+```mermaid
+flowchart LR
+    Client[Postman or frontend] -->|HTTP request| Server[server.ts]
+    Server --> App[src/app.ts]
+    App --> Global[Global middleware: JSON parser and logger]
+    Global --> Route[Module router]
+    Route --> RouteMiddleware[Route/validation/auth middleware]
+    RouteMiddleware --> Controller[Controller]
+    Controller -->|Read or change| Store[(In-memory store)]
+    Store --> Controller
+    Controller -->|Success response| Response[JSON response]
+    Controller -->|Error passed to next| ErrorHandler[Central error handler]
+    RouteMiddleware -->|Error passed to next| ErrorHandler
+    ErrorHandler --> Response
+    Response --> Client
 ```
 
 The storage is temporary: restarting Node clears all records. That is expected for this week. Do not add MySQL or Prisma.

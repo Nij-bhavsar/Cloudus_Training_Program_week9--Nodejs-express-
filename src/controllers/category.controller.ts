@@ -2,6 +2,7 @@ import { categories } from "../data/store.js";
 import { sendSuccess } from "../utils/response.js";
 import type { Request, Response } from "express";
 import ApiError from "../utils/ApiError.js";
+import { Category } from "../Interfaces/category.interface.js";
 
 // all category function
 function getAllCategories(_req: Request, res: Response) {

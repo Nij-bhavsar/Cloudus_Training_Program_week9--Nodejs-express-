@@ -1,25 +1,11 @@
-// this tells the typescript that id is a number and name is a string
-interface Category {
-    id: number;
-    name: string;
-}
+import { Category } from "../Interfaces/category.interface.js";
+import { Ticket } from "../Interfaces/ticket.interface.js";
+import { Comment } from "../Interfaces/comment.interface.js";
+import { TicketHistory } from "../Interfaces/ticketHistory.interface.js";
+import { User } from "../Interfaces/user.interface.js";
 
-interface Ticket {
-    id: number;
-    title: string;
-    description: string;
-    status: string;
-    priority: string;
-}
-interface Comment {
-    id: number;
-    ticketId: number;
-    message: string;
-    createdAt: string;
-    updatedAt: string;
-}
+const users: User[] = [];
 
-const users: unknown[] = [];
 const tickets: Ticket[] = [{
         id: 1,
         title: "Internet not working",
@@ -63,6 +49,7 @@ const categories: Category[] = [
     { "id": 4, "name": "Server" },
     { "id": 5, "name": "Data" },
 ];
+
 const comments: Comment[] = [ {
         id: 1,
         ticketId: 1,
@@ -98,7 +85,7 @@ const comments: Comment[] = [ {
         createdAt: "2026-12-28T10:00:00.000Z",
         updatedAt: "2026-12-28T10:00:00.000Z"
     }];
-    
-const ticketHistory: unknown[] = [];
+
+const ticketHistory: TicketHistory[] = [];
 
 export {users, tickets, categories, comments, ticketHistory};
