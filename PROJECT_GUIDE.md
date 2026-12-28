@@ -15,12 +15,14 @@ The storage is temporary: restarting Node clears all records. That is expected f
 
 ## 2. Topics to learn, in this order
 
-### JavaScript foundations
+### JavaScript and TypeScript foundations
 
 - `const` and `let`, strings, numbers, arrays, objects, and functions.
 - Array methods: `find`, `findIndex`, `filter`, `map`, and `some`.
 - Object spread (`{ ...oldValue, ...changes }`) and destructuring.
-- Modules: `require()` and `module.exports` in this CommonJS project.
+- ES6 modules: `import` and `export` in this TypeScript project.
+- Basic TypeScript types and interfaces, plus Express request/response types.
+- Node.js ES module resolution: TypeScript source imports use `.js` suffixes (for example, `./routes/category.routes.js`) even though the source file is `category.routes.ts`.
 - Dates with `new Date().toISOString()`.
 - Errors and `try/catch`; understand when Express catches an error and when `next(error)` is needed.
 
@@ -44,12 +46,12 @@ The storage is temporary: restarting Node clears all records. That is expected f
 - A central error handler has four parameters: `(err, req, res, next)` and should be registered after routes. Controllers pass errors to it instead of building their own error response JSON.
 - A shared success-response helper keeps success payloads in one shape. The central error handler owns the error payload shape.
 
-**Practice check:** Trace one request from `src/app.js` through its route and controller. Explain why route registration order matters for middleware.
+**Practice check:** Trace one request from `src/app.ts` through its route and controller. Explain why route registration order matters for middleware.
 
 ### In-memory data and business rules
 
-- Keep arrays in `src/data/store.js`; controllers import those same arrays.
-- Use one ID strategy consistently (the supplied `src/utils/generatedId.js` may already provide one; inspect it before using it).
+- Keep arrays in `src/data/store.ts`; controllers import those same arrays.
+- Use one ID strategy consistently (the supplied `src/utils/generatedId.ts` may already provide one; inspect it before using it).
 - Set `createdAt` when creating a record and update `updatedAt` when changing it.
 - Check related data before deleting (for example, a category referenced by a ticket).
 - Define valid values centrally or in a clear constant, such as ticket priorities and statuses.
@@ -80,9 +82,9 @@ Use one JSON format everywhere. A success has `success`, `message`, and `data`; 
 }
 ```
 
-Create small shared helpers in `src/utils/response.js`, for example `sendSuccess(res, statusCode, message, data)` and `sendError(res, statusCode, message, details)`. `sendError` is called by the central error handler, not repeated by each controller. Keep the chosen function names consistent with their exports/imports.
+Create small shared helpers in `src/utils/response.ts`, for example `sendSuccess(res, statusCode, message, data)` and `sendError(res, statusCode, message, details)`. `sendError` is called by the central error handler, not repeated by each controller. Keep the chosen function names consistent with their exports/imports.
 
-For expected client errors (bad input, missing record, duplicate email), pass an error with an HTTP status to the central handler. A simple learning-friendly pattern is a small `ApiError` class in `src/utils/ApiError.js` that stores `statusCode` and `message`; create one with `new ApiError(400, 'Subject is required')`, then pass it to `next(error)`. Unexpected errors should also reach the central handler; if they have no valid client status code, respond with `500` and a generic message such as `Internal server error`.
+For expected client errors (bad input, missing record, duplicate email), pass an error with an HTTP status to the central handler. A simple learning-friendly pattern is a small `ApiError` class in `src/utils/ApiError.ts` that stores `statusCode` and `message`; create one with `new ApiError(400, 'Subject is required')`, then pass it to `next(error)`. Unexpected errors should also reach the central handler; if they have no valid client status code, respond with `500` and a generic message such as `Internal server error`.
 
 The central handler should:
 
@@ -95,9 +97,11 @@ Do not both send an error response in the controller and call `next(error)`: tha
 
 Here is a minimal implementation pattern. Type and understand it, then fit it to your existing files:
 
-```js
-// src/utils/response.js
-function sendSuccess(res, statusCode, message, data) {
+```ts
+// src/utils/response.ts
+import type { Response } from "express";
+
+export function sendSuccess(res: Response, statusCode: number, message: string, data?: unknown) {
   return res.status(statusCode).json({
     success: true,
     message,
@@ -105,39 +109,42 @@ function sendSuccess(res, statusCode, message, data) {
   });
 }
 
-function sendError(res, statusCode, message) {
+export function sendError(res: Response, statusCode: number, message: string) {
   return res.status(statusCode).json({
     success: false,
     message,
   });
 }
-
-module.exports = { sendSuccess, sendError };
 ```
 
-```js
-// src/utils/ApiError.js
-class ApiError extends Error {
-  constructor(statusCode, message) {
+```ts
+// src/utils/ApiError.ts
+export class ApiError extends Error {
+  constructor(public statusCode: number, message: string) {
     super(message);
-    this.statusCode = statusCode;
   }
 }
-
-module.exports = { ApiError };
 ```
 
-```js
-// src/middleware/errorHandler.js
-const { sendError } = require('../utils/response');
+```ts
+// src/middleware/errorHandler.ts
+import type { ErrorRequestHandler } from "express";
+import { sendError } from "../utils/response.js";
 
-function errorHandler(err, req, res, next) {
+const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
   // If a response has already started, let Express finish its default handling.
   if (res.headersSent) return next(err);
 
-  const isExpectedClientError = Number.isInteger(err.statusCode) &&
-    err.statusCode >= 400 && err.statusCode < 500;
-  const statusCode = isExpectedClientError ? err.statusCode : 500;
+  const statusCodeCandidate = (err as { statusCode?: unknown }).statusCode;
+  const isExpectedClientError =
+    typeof statusCodeCandidate === "number" &&
+    Number.isInteger(statusCodeCandidate) &&
+    statusCodeCandidate >= 400 &&
+    statusCodeCandidate < 500;
+  const statusCode =
+    typeof statusCodeCandidate === "number" && isExpectedClientError
+      ? statusCodeCandidate
+      : 500;
   const message = isExpectedClientError ? err.message : 'Internal server error';
 
   if (statusCode === 500) {
@@ -146,12 +153,12 @@ function errorHandler(err, req, res, next) {
   }
 
   return sendError(res, statusCode, message);
-}
+};
 
-module.exports = errorHandler;
+export default errorHandler;
 ```
 
-Register this handler after all routers in `src/app.js`. This sample intentionally returns only a `message` for errors. If you add a `details` field for validation, update `sendError` and keep that field safe and consistent across endpoints.
+Register this handler after all routers in `src/app.ts`. This sample intentionally returns only a `message` for errors. If you add a `details` field for validation, update `sendError` and keep that field safe and consistent across endpoints.
 
 ### Authentication boundary for this week
 
@@ -159,26 +166,26 @@ Build the required registration/login learning flow and do not return or store p
 
 ## 3. Understand the project folders
 
-The current workspace already contains `src/`, `postman/`, `server.js`, and `package.json`. Several source files are currently empty scaffolds. Fill the existing files and adjust the layout only when you can explain the benefit.
+The workspace uses TypeScript ES modules: source files are under `src/**/*.ts`, `server.ts` starts the app, `tsconfig.json` configures compilation, and `npm run build` emits JavaScript to `dist/`. Several source files may be empty scaffolds. Fill existing files and adjust the layout only when you can explain the benefit.
 
 | Location | Responsibility |
 |---|---|
-| `server.js` | Starts listening on a port; keep app setup elsewhere. |
-| `src/app.js` | Creates the Express app, installs global middleware, mounts routers, then the error handler. |
-| `src/routes/*.routes.js` | Maps HTTP method/path to middleware and controller function. |
-| `src/controllers/*.controller.js` | Implements endpoint behavior and business rules. |
-| `src/data/store.js` | Shared in-memory arrays (users, tickets, categories, comments, history). |
-| `src/middleware/logger.js` | Logs method, URL, status, and elapsed time. |
-| `src/middleware/validateRequest.js` | Reusable request validation helpers or middleware. |
-| `src/middleware/auth.js` | Learning-stage auth boundary; document its limits. |
-| `src/middleware/errorHandler.js` | Converts unexpected errors into clean JSON. |
-| `src/utils/response.js` | Keeps success/error response structure consistent. |
-| `src/utils/ApiError.js` | Optional small error class carrying a safe HTTP status and message to the central handler. |
-| `src/utils/generatedId.js` | ID creation helper; inspect and use consistently. |
+| `server.ts` | Starts listening on a port; keep app setup elsewhere. |
+| `src/app.ts` | Creates the Express app, installs global middleware, mounts routers, then the error handler. |
+| `src/routes/*.routes.ts` | Maps HTTP method/path to middleware and controller function. |
+| `src/controllers/*.controller.ts` | Implements endpoint behavior and business rules. |
+| `src/data/store.ts` | Shared in-memory arrays (users, tickets, categories, comments, history). |
+| `src/middleware/logger.ts` | Logs method, URL, status, and elapsed time. |
+| `src/middleware/validateRequest.ts` | Reusable request validation helpers or middleware. |
+| `src/middleware/auth.ts` | Learning-stage auth boundary; document its limits. |
+| `src/middleware/errorHandler.ts` | Converts unexpected errors into clean JSON. |
+| `src/utils/response.ts` | Keeps success/error response structure consistent. |
+| `src/utils/ApiError.ts` | Optional small error class carrying a safe HTTP status and message to the central handler. |
+| `src/utils/generatedId.ts` | ID creation helper; inspect and use consistently. |
 | `postman/` | Exported collection organized into module folders. |
 | `README.md` | Setup, run instructions, endpoints, limitations, and architecture explanation. |
 
-Before changing files, open them and inspect the current state. This repository has `generatedId.js` (singular), so use that exact filename unless you deliberately rename both the file and imports.
+Before changing files, open them and inspect the current state. This repository has `generatedId.ts` (singular), so use that exact filename unless you deliberately rename both the file and imports.
 
 ## 4. Build sequence and 5-day schedule
 
@@ -187,7 +194,7 @@ Assume Monday is Day 1. If you have only four days, combine Day 4 and Day 5 and 
 ### Day 1 — Setup, request flow, and first CRUD
 
 1. Read this guide and inspect every existing source file. Note which files are empty and which helpers already work.
-2. Confirm `npm start` runs the server and that `src/app.js` is exported/imported correctly.
+2. Confirm `npm run dev` or `npm start` runs the server and that `src/app.ts` is exported/imported correctly.
 3. Implement global JSON parsing, logger, route mounting, and central error handling.
 4. Complete Categories first using the example below. Add its routes and test create/list/get/update/delete in Postman.
 5. Write down the route-to-controller flow in your own words.
@@ -238,151 +245,63 @@ Assume Monday is Day 1. If you have only four days, combine Day 4 and Day 5 and 
 
 ## 5. Worked example: Category controller
 
-This is one starter controller, not the whole application. Study it, type it yourself, and verify your `store.js`, ID helper, response helper, error class, and route imports before adapting it. The sample assumes `store.js` exports a shared `categories` array and `tickets` array; `generatedId.js` exports a function named `generateId`; `response.js` exports `sendSuccess`; and `ApiError.js` exports `ApiError`. If your helpers use different names or shapes, adjust imports and explain the adjustment.
+This is one starter controller, not the whole application. Study it, type it yourself, and verify your `store.ts`, ID helper, response helper, error class, and route imports before adapting it. The sample assumes `store.ts` exports shared `categories` and `tickets` arrays; `generatedId.ts` exports `generateId`; `response.ts` exports `sendSuccess`; and `ApiError.ts` exports `ApiError`. If your helpers use different names or shapes, adjust imports and explain the adjustment.
 
-Create or fill `src/controllers/category.controller.js`:
+Create or fill `src/controllers/category.controller.ts`:
 
-```js
-const { categories, tickets } = require('../data/store');
-const { generateId } = require('../utils/generatedId');
-const { sendSuccess } = require('../utils/response');
-const { ApiError } = require('../utils/ApiError');
+```ts
+import type { NextFunction, Request, Response } from "express";
+import { categories, tickets } from "../data/store.js";
+import { generateId } from "../utils/generatedId.js";
+import { sendSuccess } from "../utils/response.js";
+import { ApiError } from "../utils/ApiError.js";
 
 // POST /api/categories
-function createCategory(req, res, next) {
+export function createCategory(req: Request, res: Response, next: NextFunction) {
   try {
-    // 1. Read input from the request body.
-    const name = req.body.name?.trim();
+    const name = typeof req.body.name === "string" ? req.body.name.trim() : "";
+    if (!name) return next(new ApiError(400, "Category name is required"));
 
-    // 2. Validate before changing shared data.
-    if (!name) {
-      return next(new ApiError(400, 'Category name is required'));
-    }
-
-    // 3. Apply a business rule: category names should not be duplicates.
     const duplicate = categories.some(
       (category) => category.name.toLowerCase() === name.toLowerCase()
     );
     if (duplicate) {
-      return next(new ApiError(400, 'A category with this name already exists'));
+      return next(new ApiError(400, "A category with this name already exists"));
     }
 
-    // 4. Create and store a real record, then return 201 Created.
     const now = new Date().toISOString();
-    const category = {
-      id: generateId(),
-      name,
-      createdAt: now,
-      updatedAt: now,
-    };
+    const category = { id: generateId(), name, createdAt: now, updatedAt: now };
     categories.push(category);
-
-    return sendSuccess(res, 201, 'Category created successfully', category);
+    return sendSuccess(res, 201, "Category created successfully", category);
   } catch (error) {
     return next(error);
   }
 }
 
-// GET /api/categories
-function getCategories(req, res, next) {
-  try {
-    return sendSuccess(res, 200, 'Categories retrieved successfully', categories);
-  } catch (error) {
-    return next(error);
-  }
+// The remaining category actions follow the same TypeScript ES module pattern:
+// type handlers with Request/Response/NextFunction, validate, apply rules,
+// update shared arrays, and call sendSuccess or next(new ApiError(...)).
+export function getCategories(_req: Request, res: Response) {
+  return sendSuccess(res, 200, "Categories retrieved successfully", categories);
 }
-
-// GET /api/categories/:id
-function getCategoryById(req, res, next) {
-  try {
-    const category = categories.find((item) => item.id === req.params.id);
-    if (!category) {
-      return next(new ApiError(404, 'Category not found'));
-    }
-
-    return sendSuccess(res, 200, 'Category retrieved successfully', category);
-  } catch (error) {
-    return next(error);
-  }
-}
-
-// PUT /api/categories/:id
-function updateCategory(req, res, next) {
-  try {
-    const category = categories.find((item) => item.id === req.params.id);
-    if (!category) {
-      return next(new ApiError(404, 'Category not found'));
-    }
-
-    const name = req.body.name?.trim();
-    if (!name) {
-      return next(new ApiError(400, 'Category name is required'));
-    }
-
-    const duplicate = categories.some(
-      (item) => item.id !== category.id && item.name.toLowerCase() === name.toLowerCase()
-    );
-    if (duplicate) {
-      return next(new ApiError(400, 'A category with this name already exists'));
-    }
-
-    category.name = name;
-    category.updatedAt = new Date().toISOString();
-    return sendSuccess(res, 200, 'Category updated successfully', category);
-  } catch (error) {
-    return next(error);
-  }
-}
-
-// DELETE /api/categories/:id
-function deleteCategory(req, res, next) {
-  try {
-    const index = categories.findIndex((item) => item.id === req.params.id);
-    if (index === -1) {
-      return next(new ApiError(404, 'Category not found'));
-    }
-
-    // A ticket references this category, so deleting it would leave broken data.
-    const isUsed = tickets.some((ticket) => ticket.categoryId === req.params.id);
-    if (isUsed) {
-      return next(new ApiError(400, 'Cannot delete a category that is used by a ticket'));
-    }
-
-    const [deletedCategory] = categories.splice(index, 1);
-    return sendSuccess(res, 200, 'Category deleted successfully', deletedCategory);
-  } catch (error) {
-    return next(error);
-  }
-}
-
-module.exports = {
-  createCategory,
-  getCategories,
-  getCategoryById,
-  updateCategory,
-  deleteCategory,
-};
 ```
 
 ### How to connect the example
 
-Your route file should import these functions and map them to the required paths. Example shape (write/adapt this in `src/routes/category.routes.js`):
+Your route file should import these functions and map them to the required paths. Example shape (write/adapt this in `src/routes/category.routes.ts`):
 
-```js
-const express = require('express');
-const controller = require('../controllers/category.controller');
+```ts
+import { Router } from "express";
+import { createCategory, getCategories } from "../controllers/category.controller.js";
 
-const router = express.Router();
-router.post('/', controller.createCategory);
-router.get('/', controller.getCategories);
-router.get('/:id', controller.getCategoryById);
-router.put('/:id', controller.updateCategory);
-router.delete('/:id', controller.deleteCategory);
+const router = Router();
+router.post("/", createCategory);
+router.get("/", getCategories);
 
-module.exports = router;
+export default router;
 ```
 
-Then mount the router once in `src/app.js` at `/api/categories`. Do not mount both the route and the full path in the route file, or the URL may accidentally become `/api/categories/api/categories`.
+Then mount the router once in `src/app.ts` at `/api/categories`. Do not mount both the route and the full path in the route file, or the URL may accidentally become `/api/categories/api/categories`.
 
 ### Trace one request
 
@@ -515,7 +434,8 @@ Organize Postman folders by module: Auth, Users, Tickets, Categories, Comments, 
 
 Before opening your PR, confirm:
 
-- `npm start` starts the app from a fresh terminal.
+- `npm run build` compiles TypeScript ES modules to `dist/`, and `npm start` runs the compiled app from a fresh terminal.
+- `npm run dev` runs the TypeScript source in watch mode during development.
 - All routes return JSON with the agreed response shape.
 - Missing records return `404`; invalid request data returns `400`.
 - Unexpected errors go through the central handler; no stack traces reach clients.

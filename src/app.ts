@@ -1,8 +1,9 @@
 import express from "express";
 import logger from "./middleware/logger.js";
 import errorHandler from "./middleware/errorHandler.js";
-import categoryRoutes from "./routes/category.routes.js"
-import ticketRoutes from "./routes/ticket.routes.js"
+import categoryRoutes from "./routes/category.routes.js";
+import ticketRoutes from "./routes/ticket.routes.js";
+import commentRoutes from "./routes/comment.routes.js";
 import { Request, Response } from "express";
 import { sendError } from "./utils/response.js";
 const app = express();
@@ -21,7 +22,11 @@ app.get('/', (req: Request, res: Response) => {
 app.use('/api/categories', categoryRoutes);
 
 // ticket route registration
-app.use('/api/tickets', ticketRoutes)
+app.use('/api/tickets', ticketRoutes);
+
+// comment route registration
+app.use('/api/comments', commentRoutes);
+
 // error handler
 app.use(errorHandler);
 

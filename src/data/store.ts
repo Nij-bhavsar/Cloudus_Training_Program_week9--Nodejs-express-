@@ -11,6 +11,13 @@ interface Ticket {
     status: string;
     priority: string;
 }
+interface Comment {
+    id: number;
+    ticketId: number;
+    message: string;
+    createdAt: string;
+    updatedAt: string;
+}
 
 const users: unknown[] = [];
 const tickets: Ticket[] = [{
@@ -56,7 +63,42 @@ const categories: Category[] = [
     { "id": 4, "name": "Server" },
     { "id": 5, "name": "Data" },
 ];
-const comments: unknown[] = [];
+const comments: Comment[] = [ {
+        id: 1,
+        ticketId: 1,
+        message: "I have restarted the router, but the internet connection is still unavailable.",
+        createdAt: "2026-12-28T09:00:00.000Z",
+        updatedAt: "2026-12-28T09:00:00.000Z"
+    },
+    {
+        id: 2,
+        ticketId: 2,
+        message: "The laptop performance has improved after removing unnecessary startup applications.",
+        createdAt: "2026-12-28T09:15:00.000Z",
+        updatedAt: "2026-12-28T09:15:00.000Z"
+    },
+    {
+        id: 3,
+        ticketId: 3,
+        message: "I can successfully log in now. Thank you for resolving the issue.",
+        createdAt: "2026-12-28T09:30:00.000Z",
+        updatedAt: "2026-12-28T09:30:00.000Z"
+    },
+    {
+        id: 4,
+        ticketId: 4,
+        message: "The printer is showing an error message when I try to print documents.",
+        createdAt: "2026-12-28T09:45:00.000Z",
+        updatedAt: "2026-12-28T09:45:00.000Z"
+    },
+    {
+        id: 5,
+        ticketId: 5,
+        message: "The email service is still unavailable. Please check the outgoing mail server.",
+        createdAt: "2026-12-28T10:00:00.000Z",
+        updatedAt: "2026-12-28T10:00:00.000Z"
+    }];
+    
 const ticketHistory: unknown[] = [];
 
 export {users, tickets, categories, comments, ticketHistory};

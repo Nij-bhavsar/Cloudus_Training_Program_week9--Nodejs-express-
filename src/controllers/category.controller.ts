@@ -94,7 +94,7 @@ function updateCategory (req: Request, res: Response) {
     const isDuplicate = categories.some(
         (item) => 
             item.id !== categoryId &&
-            item.name.toLowerCase() === categoryName.toLocaleLowerCase()
+            item.name.toLowerCase() === categoryName.toLowerCase()
     );
 
     if(isDuplicate) {
