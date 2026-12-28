@@ -86,6 +86,45 @@ const comments: Comment[] = [ {
         updatedAt: "2026-12-28T10:00:00.000Z"
     }];
 
-const ticketHistory: TicketHistory[] = [];
+const ticketHistory: TicketHistory[] = [ {
+        id: 1,
+        ticketId: 1,
+        action: "ticket-created",
+        oldValue: "",
+        newValue: "Internet not working",
+        createdAt: "2026-12-28T08:00:00.000Z"
+    },
+    {
+        id: 2,
+        ticketId: 1,
+        action: "status-updated",
+        oldValue: "to-open",
+        newValue: "on-progress",
+        createdAt: "2026-12-28T09:00:00.000Z"
+    },
+    {
+        id: 3,
+        ticketId: 2,
+        action: "priority-updated",
+        oldValue: "medium",
+        newValue: "high",
+        createdAt: "2026-12-28T09:30:00.000Z"
+    },
+    {
+        id: 4,
+        ticketId: 3,
+        action: "status-updated",
+        oldValue: "on-progress",
+        newValue: "solved",
+        createdAt: "2026-12-28T10:00:00.000Z"
+    },
+    {
+        id: 5,
+        ticketId: 4,
+        action: "description-updated",
+        oldValue: "The office printer is not responding.",
+        newValue: "The office printer is not responding to print requests.",
+        createdAt: "2026-12-28T10:30:00.000Z"
+    }];
 
 export {users, tickets, categories, comments, ticketHistory};

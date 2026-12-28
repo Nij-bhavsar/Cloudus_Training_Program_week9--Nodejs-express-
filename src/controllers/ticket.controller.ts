@@ -1,4 +1,4 @@
-import { tickets } from "../data/store.js";
+import { tickets, ticketHistory } from "../data/store.js";
 import { sendSuccess } from "../utils/response.js";
 import type { Request, Response } from "express";
 import ApiError from "../utils/ApiError.js";
@@ -19,7 +19,7 @@ function getTicketById(_req: Request, _res: Response) {
     if (!Number.isInteger(ticketId) || ticketId <= 0) {
         throw new ApiError(400, 'Invalid ticket ID');
     }
-   
+
     const ticket = tickets.find(
         (item) => item.id === ticketId
     );
@@ -85,12 +85,23 @@ function createTicket (req: Request, res: Response) {
     // storing the new ticket
     tickets.push(newTicket);
 
+    // generate ticket creation history
+    const historyId = Math.max(0, ...ticketHistory.map(item => item.id)) + 1;
+
+    ticketHistory.push({
+        id: historyId,
+        ticketId: newTicket.id,
+        action: "ticket-created",
+        oldValue: "",
+        newValue: newTicket.title,
+        createdAt: new Date().toISOString()
+    });
+
     // send success response
     return sendSuccess(res, 201,"ticket created successfully", newTicket)
 }
 
 // update ticket function
-
 function updateTicket (req: Request, res: Response) {
     const ticketId = Number(req.params.id);
 
@@ -106,7 +117,7 @@ function updateTicket (req: Request, res: Response) {
     }
 
     const {title, description, status, priority} =req.body;
-    
+
     // validates the ticket title
     if(typeof title !== 'string' || !title.trim()) {
         throw new ApiError(400, 'Ticket title is required!');
@@ -116,26 +127,32 @@ function updateTicket (req: Request, res: Response) {
     if(typeof description !== 'string' || !description.trim()) {
         throw new ApiError(400, 'Ticket description is required!');
     }
-    
+
     // validate the ticket priority
     if(typeof priority !== 'string' || !ticketPriority.includes(priority)) {
         throw new ApiError(400, 'Invalid ticket priority');
     }
-    
+
     // validate the status
     if(typeof status !== 'string' || !ticketStatus.includes(status)) {
         throw new ApiError(400, 'Invalid ticket status');
     }
 
-    // update ticket properties
-    ticket.title = title.trim();
-    ticket.description = description.trim();
+    // to remove unnecessary whitespace
+    const newTitle = title.trim();
+    const newDescription = description.trim();
+
+    // storing old ticket values
+    const oldTitle = ticket.title;
+    const oldDescription = ticket.description;
+    const oldStatus = ticket.status;
+    const oldPriority = ticket.priority;
 
     // Check for duplicate ticket title
     const isDuplicate = tickets.some(
         (item) =>
             item.id !== ticketId &&
-            item.title.toLowerCase() === title.trim().toLowerCase()
+            item.title.toLowerCase() === newTitle.toLowerCase()
     );
 
     if (isDuplicate) {
@@ -144,14 +161,65 @@ function updateTicket (req: Request, res: Response) {
 
     // Check whether submitted data is the same as existing data
     if (
-        ticket.title === title &&
-        ticket.description === description &&
-        ticket.status === status &&
-        ticket.priority === priority
+        oldTitle === newTitle &&
+        oldDescription === newDescription &&
+        oldStatus === status &&
+        oldPriority === priority
     ) {
         throw new ApiError(400, "No changes detected in ticket data");
     }
-    
+
+    // Generate history for title changes
+    if (oldTitle !== newTitle) {
+        ticketHistory.push({
+            id: Math.max(0, ...ticketHistory.map(item => item.id)) + 1,
+            ticketId: ticket.id,
+            action: "title-updated",
+            oldValue: oldTitle,
+            newValue: newTitle,
+            createdAt: new Date().toISOString()
+        });
+    }
+
+    // Generate history for description changes
+    if (oldDescription !== newDescription) {
+        ticketHistory.push({
+            id: Math.max(0, ...ticketHistory.map(item => item.id)) + 1,
+            ticketId: ticket.id,
+            action: "description-updated",
+            oldValue: oldDescription,
+            newValue: newDescription,
+            createdAt: new Date().toISOString()
+        });
+    }
+
+    // Generate history for status changes
+    if (oldStatus !== status) {
+        ticketHistory.push({
+            id: Math.max(0, ...ticketHistory.map(item => item.id)) + 1,
+            ticketId: ticket.id,
+            action: "status-updated",
+            oldValue: oldStatus,
+            newValue: status,
+            createdAt: new Date().toISOString()
+        });
+    }
+
+    // Generate history for priority changes
+    if (oldPriority !== priority) {
+        ticketHistory.push({
+            id: Math.max(0, ...ticketHistory.map(item => item.id)) + 1,
+            ticketId: ticket.id,
+            action: "priority-updated",
+            oldValue: oldPriority,
+            newValue: priority,
+            createdAt: new Date().toISOString()
+        });
+    }
+
+    // update ticket properties
+    ticket.title = newTitle;
+    ticket.description = newDescription;
     ticket.status = status;
     ticket.priority = priority;
 

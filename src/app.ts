@@ -5,7 +5,9 @@ import errorHandler from "./middleware/errorHandler.js";
 import categoryRoutes from "./routes/category.routes.js";
 import ticketRoutes from "./routes/ticket.routes.js";
 import commentRoutes from "./routes/comment.routes.js";
+import ticketHistoryRoutes from "./routes/ticketHistory.routes.js";
 import notFound from "./middleware/notFound.js";
+
 
 const app = express();
 
@@ -21,6 +23,9 @@ app.use('/api/tickets', ticketRoutes);
 
 // comment route registration
 app.use('/api/comments', commentRoutes);
+
+// tickethistory route registration
+app.use('/api/ticket-history', ticketHistoryRoutes);
 
 // default message
 app.get('/', defaultMessage);
