@@ -1,0 +1,54 @@
+import { z } from "zod";
+
+// Ticket creation validation schema
+export const createTicketSchema = z.object({
+    body: z.object({
+        title: z.string()
+            .trim()
+            .min(1, "Ticket title is required"),
+
+        description: z.string()
+            .trim()
+            .min(1, "Ticket description is required"),
+
+        status: z.enum(["to-open", "on-progress", "solved"], {
+            error: "Invalid ticket status"
+        }),
+
+        priority: z.enum(["low", "medium", "high"], {
+            error: "Invalid ticket priority"
+        })
+    })
+});
+
+// Ticket update validation schema
+export const updateTicketSchema = z.object({
+    params: z.object({
+        id: z.coerce.number().int().positive()
+    }),
+
+    body: z.object({
+        title: z.string()
+            .trim()
+            .min(1, "Ticket title is required"),
+
+        description: z.string()
+            .trim()
+            .min(1, "Ticket description is required"),
+
+        status: z.enum(["to-open", "on-progress", "solved"], {
+            error: "Invalid ticket status"
+        }),
+
+        priority: z.enum(["low", "medium", "high"], {
+            error: "Invalid ticket priority"
+        })
+    })
+});
+
+// Ticket ID parameter validation schema
+export const ticketIdParamSchema = z.object({
+    params: z.object({
+        id: z.coerce.number().int().positive()
+    })
+});

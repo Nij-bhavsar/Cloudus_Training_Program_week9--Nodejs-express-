@@ -1,18 +1,34 @@
 import express from "express";
 import {
-    getAllTicketHistory, 
+    getAllTicketHistory,
     getTicketHistoryById,
     getTicketHistoryByTicketId
-} from '../controllers/ticketHistory.controller.js';
+} from "../controllers/ticketHistory.controller.js";
+
+import validateRequest from "../middleware/validateRequest.js";
+
+import {
+    ticketHistoryIdParamSchema,
+    ticketHistoryTicketIdParamSchema
+} from "../validators/ticketHistory.validator.js";
+
 const router = express.Router();
 
-// to get all ticket history
+// Get all ticket history
 router.get("/", getAllTicketHistory);
 
-// to get ticket history by id
-router.get("/:id", getTicketHistoryById);
+// Get ticket history by ID
+router.get(
+    "/:id",
+    validateRequest(ticketHistoryIdParamSchema),
+    getTicketHistoryById
+);
 
-// to get ticket history by ticketId
-router.get("/ticket/:ticketId", getTicketHistoryByTicketId)
+// Get ticket history by ticket ID
+router.get(
+    "/ticket/:ticketId",
+    validateRequest(ticketHistoryTicketIdParamSchema),
+    getTicketHistoryByTicketId
+);
 
 export default router;

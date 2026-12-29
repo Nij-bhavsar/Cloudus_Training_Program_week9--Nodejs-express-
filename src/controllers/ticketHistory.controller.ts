@@ -1,21 +1,22 @@
-import {ticketHistory, tickets} from "../data/store.js";
+
+import { ticketHistory, tickets } from "../data/store.js";
 import { sendSuccess } from "../utils/response.js";
 import type { Request, Response } from "express";
 import ApiError from "../utils/ApiError.js";
 
-// all ticket history function
+// Get all ticket history
 function getAllTicketHistory(_req: Request, res: Response) {
-    return sendSuccess(res, 200, "All ticket history records are fetched successfully!", ticketHistory)
+    return sendSuccess(
+        res,
+        200,
+        "All ticket history records are fetched successfully!",
+        ticketHistory
+    );
 }
 
-// ticket history by id function
-function getTicketHistoryById(_req: Request, res: Response) {
-    const historyId = Number(_req.params.id);
-
-    // validate ticket history ID
-    if (!Number.isInteger(historyId) || historyId <= 0) {
-        throw new ApiError(400, "Invalid ticket history ID");
-    }
+// Get ticket history by ID
+function getTicketHistoryById(req: Request, res: Response) {
+    const historyId = Number(req.params.id);
 
     const history = ticketHistory.find(
         (item) => item.id === historyId
@@ -33,16 +34,11 @@ function getTicketHistoryById(_req: Request, res: Response) {
     );
 }
 
-// ticket history by ticket id function
-function getTicketHistoryByTicketId(_req: Request, res: Response) {
-    const ticketId = Number(_req.params.ticketId);
+// Get ticket history by ticket ID
+function getTicketHistoryByTicketId(req: Request, res: Response) {
+    const ticketId = Number(req.params.ticketId);
 
-    // validate ticket ID
-    if (!Number.isInteger(ticketId) || ticketId <= 0) {
-        throw new ApiError(400, "Invalid ticket ID");
-    }
-
-    // check whether ticket exists
+    // Check whether ticket exists
     const ticket = tickets.find(
         (item) => item.id === ticketId
     );
@@ -51,7 +47,7 @@ function getTicketHistoryByTicketId(_req: Request, res: Response) {
         throw new ApiError(404, "Ticket does not exist");
     }
 
-    // find history records for the ticket
+    // Find history records for the ticket
     const history = ticketHistory.filter(
         (item) => item.ticketId === ticketId
     );
@@ -65,7 +61,7 @@ function getTicketHistoryByTicketId(_req: Request, res: Response) {
 }
 
 export {
-    getAllTicketHistory, 
+    getAllTicketHistory,
     getTicketHistoryById,
     getTicketHistoryByTicketId
 };

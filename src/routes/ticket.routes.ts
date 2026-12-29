@@ -1,11 +1,20 @@
 import express from 'express';
+
 import {
     getAllTickets,
     getTicketById,
     createTicket,
     updateTicket,
     deleteTicket
-} from '../controllers/ticket.controller.js'
+} from '../controllers/ticket.controller.js';
+
+import validateRequest from '../middleware/validateRequest.js';
+
+import {
+    createTicketSchema,
+    updateTicketSchema,
+    ticketIdParamSchema
+} from '../validators/ticket.validator.js';
 
 const router = express.Router();
 
@@ -13,15 +22,31 @@ const router = express.Router();
 router.get("/", getAllTickets);
 
 // get ticket by id
-router.get("/:id", getTicketById);
+router.get(
+    "/:id",
+    validateRequest(ticketIdParamSchema),
+    getTicketById
+);
 
 // creating new ticket
-router.post("/", createTicket);
+router.post(
+    "/",
+    validateRequest(createTicketSchema),
+    createTicket
+);
 
 // updating the ticket
-router.put("/:id", updateTicket);
+router.put(
+    "/:id",
+    validateRequest(updateTicketSchema),
+    updateTicket
+);
 
 // deleting the ticket
-router.delete("/:id", deleteTicket);
+router.delete(
+    "/:id",
+    validateRequest(ticketIdParamSchema),
+    deleteTicket
+);
 
 export default router;

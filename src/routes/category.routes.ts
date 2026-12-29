@@ -1,11 +1,20 @@
 import express from 'express';
+
 import {
     getAllCategories,
     getCategoryById,
     createCategory,
     updateCategory,
     deleteCategory
-} from '../controllers/category.controller.js'
+} from '../controllers/category.controller.js';
+
+import validateRequest from '../middleware/validateRequest.js';
+
+import {
+    createCategorySchema,
+    updateCategorySchema,
+    categoryIdParamSchema
+} from '../validators/category.validator.js';
 
 const router = express.Router();
 
@@ -13,15 +22,31 @@ const router = express.Router();
 router.get("/", getAllCategories);
 
 // for showing categories by id
-router.get("/:id", getCategoryById);
+router.get(
+    "/:id",
+    validateRequest(categoryIdParamSchema),
+    getCategoryById
+);
 
 // for creating category
-router.post("/", createCategory);
+router.post(
+    "/",
+    validateRequest(createCategorySchema),
+    createCategory
+);
 
 // for updating the category
-router.put("/:id", updateCategory);
+router.put(
+    "/:id",
+    validateRequest(updateCategorySchema),
+    updateCategory
+);
 
-// for deleting category
-router.delete("/:id", deleteCategory);
+// for deleting the category
+router.delete(
+    "/:id",
+    validateRequest(categoryIdParamSchema),
+    deleteCategory
+);
 
 export default router;
