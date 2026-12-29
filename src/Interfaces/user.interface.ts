@@ -2,6 +2,9 @@
 export interface User {
     id: number;
     name: string;
+    email: string;
+    password: string;
+    role: "admin" | "agent" | "user";
+    createdAt: string;
+    updatedAt: string;
 };
-
-export default User;

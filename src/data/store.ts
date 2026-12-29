@@ -4,7 +4,51 @@ import { Comment } from "../Interfaces/comment.interface.js";
 import { TicketHistory } from "../Interfaces/ticketHistory.interface.js";
 import { User } from "../Interfaces/user.interface.js";
 
-const users: User[] = [];
+const users: User[] = [{
+        "id": 1,
+        "name": "Rahul Sharma",
+        "email": "rahul@example.com",
+        "password": "Rahul@12345",
+        "role": "admin",
+        "createdAt": "2026-12-29T05:00:00.000Z",
+        "updatedAt": "2026-12-29T05:00:00.000Z"
+    },
+    {
+        "id": 2,
+        "name": "Priya Patel",
+        "email": "priya@example.com",
+        "password": "Priya@12345",
+        "role": "agent",
+        "createdAt": "2026-12-29T05:10:00.000Z",
+        "updatedAt": "2026-12-29T05:10:00.000Z"
+    },
+    {
+        "id": 3,
+        "name": "Amit Verma",
+        "email": "amit@example.com",
+        "password": "Amit@12345",
+        "role": "agent",
+        "createdAt": "2026-12-29T05:20:00.000Z",
+        "updatedAt": "2026-12-29T05:20:00.000Z"
+    },
+    {
+        "id": 4,
+        "name": "Sneha Desai",
+        "email": "sneha@example.com",
+        "password": "Sneha@12345",
+        "role": "user",
+        "createdAt": "2026-12-29T05:30:00.000Z",
+        "updatedAt": "2026-12-29T05:30:00.000Z"
+    },
+    {
+        "id": 5,
+        "name": "Karan Mehta",
+        "email": "karan@example.com",
+        "password": "Karan@12345",
+        "role": "user",
+        "createdAt": "2026-12-29T05:40:00.000Z",
+        "updatedAt": "2026-12-29T05:40:00.000Z"
+    }];
 
 const tickets: Ticket[] = [{
         id: 1,
