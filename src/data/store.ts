@@ -8,7 +8,7 @@ const users: User[] = [{
         "id": 1,
         "name": "Rahul Sharma",
         "email": "rahul@example.com",
-        "password": "Rahul@12345",
+        "password": "$2b$12$/.IY/.N13y9IWlSErpSHAuSo7i762ooJGciV73Jew4bMVJIG8HbLW",
         "role": "admin",
         "createdAt": "2026-12-29T05:00:00.000Z",
         "updatedAt": "2026-12-29T05:00:00.000Z"
@@ -17,7 +17,7 @@ const users: User[] = [{
         "id": 2,
         "name": "Priya Patel",
         "email": "priya@example.com",
-        "password": "Priya@12345",
+        "password": "$2b$12$jSXnYMhrvcoVOVCiCsdv3.yGXDze3d9BPnpSmWcuS2rh7dUp0pCpq",
         "role": "agent",
         "createdAt": "2026-12-29T05:10:00.000Z",
         "updatedAt": "2026-12-29T05:10:00.000Z"
@@ -26,7 +26,7 @@ const users: User[] = [{
         "id": 3,
         "name": "Amit Verma",
         "email": "amit@example.com",
-        "password": "Amit@12345",
+        "password": "$2b$12$/.IY/.N13y9IWlSErpSHAuSo7i762ooJGciV73Jew4bMVJIG8HbLW",
         "role": "agent",
         "createdAt": "2026-12-29T05:20:00.000Z",
         "updatedAt": "2026-12-29T05:20:00.000Z"
@@ -35,7 +35,7 @@ const users: User[] = [{
         "id": 4,
         "name": "Sneha Desai",
         "email": "sneha@example.com",
-        "password": "Sneha@12345",
+        "password": "$2b$12$wd8GY3C2SaYqdWkii/JmJ.Au.3989wDl3MhiA9XMxcU/am5GbDzKK",
         "role": "user",
         "createdAt": "2026-12-29T05:30:00.000Z",
         "updatedAt": "2026-12-29T05:30:00.000Z"
@@ -44,7 +44,7 @@ const users: User[] = [{
         "id": 5,
         "name": "Karan Mehta",
         "email": "karan@example.com",
-        "password": "Karan@12345",
+        "password": "$2b$12$3Y4rxpRUeTsvEjTcDXhKGeWaNAOD9PaiSaPvldpi3SdhUCfQBXLvy",
         "role": "user",
         "createdAt": "2026-12-29T05:40:00.000Z",
         "updatedAt": "2026-12-29T05:40:00.000Z"

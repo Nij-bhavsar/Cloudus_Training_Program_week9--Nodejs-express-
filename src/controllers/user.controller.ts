@@ -1,4 +1,3 @@
-
 import { users } from "../data/store.js";
 import type { User } from "../Interfaces/user.interface.js";
 import { sendSuccess } from "../utils/response.js";

@@ -1,6 +1,10 @@
-import app from "./src/app.js"
+import "dotenv/config";
+import app from "./src/app.js";
 
-// to aquire the port number
-app.listen(3000, () => {
-    console.log(`service running on port http://localhost:3000`)
-})
+// acquire the port number
+const PORT = Number(process.env.PORT) || 3000;
+
+// start the server
+app.listen(PORT, () => {
+    console.log(`Service running on http://localhost:${PORT}`);
+});

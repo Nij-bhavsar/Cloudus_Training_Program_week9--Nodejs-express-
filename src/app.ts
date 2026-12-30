@@ -2,6 +2,7 @@ import express from "express";
 import defaultMessage from "./utils/default.js"
 import logger from "./middleware/logger.js";
 import errorHandler from "./middleware/errorHandler.js";
+import authRoutes from "./routes/auth.routes.js";
 import categoryRoutes from "./routes/category.routes.js";
 import ticketRoutes from "./routes/ticket.routes.js";
 import commentRoutes from "./routes/comment.routes.js";
@@ -14,6 +15,9 @@ const app = express();
 // global middleware
 app.use(express.json());
 app.use(logger);
+
+// auth route registration
+app.use('/api/auth', authRoutes);
 
 // category route registration
 app.use('/api/categories', categoryRoutes);
