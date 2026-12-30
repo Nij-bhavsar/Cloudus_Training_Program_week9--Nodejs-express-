@@ -9,6 +9,8 @@ import {
 } from '../controllers/ticket.controller.js';
 
 import validateRequest from '../middleware/validateRequest.js';
+import authenticateUser from '../middleware/auth.js';
+import authorizeRoles from '../middleware/authorizeRoles.js';
 
 import {
     createTicketSchema,
@@ -18,12 +20,19 @@ import {
 
 const router = express.Router();
 
+// protected route
+router.use(authenticateUser);
+
 // get all tickets
-router.get("/", getAllTickets);
+router.get(
+    "/",
+    authorizeRoles("admin", "agent"),
+    getAllTickets);
 
 // get ticket by id
 router.get(
     "/:id",
+    authorizeRoles("admin", "agent", "user"),
     validateRequest(ticketIdParamSchema),
     getTicketById
 );
@@ -31,6 +40,7 @@ router.get(
 // creating new ticket
 router.post(
     "/",
+    authorizeRoles("admin", "agent", "user"),
     validateRequest(createTicketSchema),
     createTicket
 );
@@ -38,6 +48,7 @@ router.post(
 // updating the ticket
 router.put(
     "/:id",
+    authorizeRoles("admin", "agent"),
     validateRequest(updateTicketSchema),
     updateTicket
 );
@@ -45,6 +56,7 @@ router.put(
 // deleting the ticket
 router.delete(
     "/:id",
+    authorizeRoles("admin"),
     validateRequest(ticketIdParamSchema),
     deleteTicket
 );

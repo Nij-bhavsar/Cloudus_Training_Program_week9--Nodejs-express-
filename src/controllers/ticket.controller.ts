@@ -1,16 +1,29 @@
-import { tickets, ticketHistory } from "../data/store.js";
+import { tickets, ticketHistory, comments } from "../data/store.js";
 import { sendSuccess } from "../utils/response.js";
 import type { Request, Response } from "express";
 import ApiError from "../utils/ApiError.js";
 
 // get all ticket function
-function getAllTickets(_req: Request, res: Response) {
-    return sendSuccess(res, 200, "All tickets are fetched successfully!", tickets);
+function getAllTickets(req: Request, res: Response) {
+
+    // get authenticated user
+    const user = req.user!;
+
+    // admin can access all tickets
+    if(user.role === "admin") {
+        return sendSuccess(res, 200, "All tickets are fetched successfully!", tickets)
+    }
+
+    // get tickets assigned to the logged-in agent
+    const assignedTickets = tickets.filter((ticket) => ticket.assignedTo === user.id);
+
+
+    return sendSuccess(res, 200, "All tickets are fetched successfully!", assignedTickets);
 }
 
 // ticket by id function
-function getTicketById(_req: Request, _res: Response) {
-    const ticketId = Number(_req.params.id);
+function getTicketById(req: Request, _res: Response) {
+    const ticketId = Number(req.params.id);
 
     const ticket = tickets.find(
         (item) => item.id === ticketId
@@ -18,6 +31,18 @@ function getTicketById(_req: Request, _res: Response) {
 
     if (!ticket) {
         throw new ApiError(404, "Ticket does not exist");
+    }
+
+    // checks the users
+    const user = req.user!;
+
+    // check ticket ownership and assignment
+    if(user.role === "user" && ticket.createdBy !== user.id) {
+        throw new ApiError(403, "You do not have permission to access this ticket!");
+    }
+
+    if(user.role === "agent" && ticket.assignedTo !== user.id) {
+        throw new ApiError(403, "You do not have permission to access this ticket!!");
     }
 
     return sendSuccess(_res, 200, "Ticket retrieved successfully", ticket);
@@ -47,7 +72,9 @@ function createTicket(req: Request, res: Response) {
         title,
         description,
         status,
-        priority
+        priority,
+        createdBy: req.user!.id,
+        assignedTo: null
     };
 
     // storing the new ticket
@@ -77,6 +104,13 @@ function updateTicket(req: Request, res: Response) {
 
     if (!ticket) {
         throw new ApiError(404, "Ticket does not exist!");
+    }
+    
+    // check ticket assignment
+    const user = req.user!;
+
+    if(user.role === "agent" && ticket.assignedTo !== user.id) {
+        throw new ApiError(403, "You do not have permission to update this ticket!!");
     }
 
     const { title, description, status, priority } = req.body;
@@ -176,10 +210,29 @@ function deleteTicket(req: Request, res: Response) {
         throw new ApiError(404, "Ticket does not exist");
     }
 
-    // deletes the ticket
+    // delete associated comments
+    for (let i = comments.length - 1; i >= 0; i--) {
+        if (comments[i].ticketId === ticketId) {
+            comments.splice(i, 1);
+        }
+    }
+
+    // delete associated ticket history
+    for (let i = ticketHistory.length - 1; i >= 0; i--) {
+        if (ticketHistory[i].ticketId === ticketId) {
+            ticketHistory.splice(i, 1);
+        }
+    }
+
+    // delete the ticket
     const deletedTicket = tickets.splice(index, 1);
 
-    return sendSuccess(res, 200, "Ticket deleted successfully", deletedTicket[0]);
+    return sendSuccess(
+        res,
+        200,
+        "Ticket deleted successfully",
+        deletedTicket[0]
+    );
 }
 
 export {

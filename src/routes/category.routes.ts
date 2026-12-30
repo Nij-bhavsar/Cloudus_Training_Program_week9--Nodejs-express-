@@ -9,6 +9,8 @@ import {
 } from '../controllers/category.controller.js';
 
 import validateRequest from '../middleware/validateRequest.js';
+import authenticateUser from '../middleware/auth.js';
+import authorizeRoles from '../middleware/authorizeRoles.js';
 
 import {
     createCategorySchema,
@@ -18,12 +20,19 @@ import {
 
 const router = express.Router();
 
+// protected route
+router.use(authenticateUser);
+
 // for showing all categories
-router.get("/", getAllCategories);
+router.get(
+    "/",
+    authorizeRoles("admin"),
+    getAllCategories);
 
 // for showing categories by id
 router.get(
     "/:id",
+    authorizeRoles("admin"),
     validateRequest(categoryIdParamSchema),
     getCategoryById
 );
@@ -31,6 +40,7 @@ router.get(
 // for creating category
 router.post(
     "/",
+    authorizeRoles("admin"),
     validateRequest(createCategorySchema),
     createCategory
 );
@@ -38,6 +48,7 @@ router.post(
 // for updating the category
 router.put(
     "/:id",
+    authorizeRoles("admin"),
     validateRequest(updateCategorySchema),
     updateCategory
 );
@@ -45,6 +56,7 @@ router.put(
 // for deleting the category
 router.delete(
     "/:id",
+    authorizeRoles("admin"),
     validateRequest(categoryIdParamSchema),
     deleteCategory
 );

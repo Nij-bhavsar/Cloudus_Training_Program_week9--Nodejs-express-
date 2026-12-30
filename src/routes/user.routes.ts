@@ -1,4 +1,3 @@
-
 import express from 'express';
 
 import {
@@ -10,6 +9,8 @@ import {
 } from '../controllers/user.controller.js';
 
 import validateRequest from '../middleware/validateRequest.js';
+import authenticateUser from '../middleware/auth.js';
+import authorizeRoles from '../middleware/authorizeRoles.js';
 
 import {
     createUserSchema,
@@ -19,12 +20,16 @@ import {
 
 const router = express.Router();
 
+// protect all user routes
+router.use(authenticateUser);
+
 // for showing all users
-router.get("/", getAllUsers);
+router.get("/", authorizeRoles("admin"),getAllUsers);
 
 // for showing user by id
 router.get(
     "/:id",
+    authorizeRoles("admin"),
     validateRequest(userIdParamSchema),
     getUserById
 );
@@ -32,6 +37,7 @@ router.get(
 // for creating user
 router.post(
     "/",
+    authorizeRoles("admin"),
     validateRequest(createUserSchema),
     createUser
 );
@@ -39,6 +45,7 @@ router.post(
 // for updating the user
 router.put(
     "/:id",
+    authorizeRoles("admin"),
     validateRequest(updateUserSchema),
     updateUser
 );
@@ -46,6 +53,7 @@ router.put(
 // for deleting user
 router.delete(
     "/:id",
+    authorizeRoles("admin"),
     validateRequest(userIdParamSchema),
     deleteUser
 );

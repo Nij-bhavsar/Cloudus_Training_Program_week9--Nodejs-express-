@@ -18,7 +18,7 @@ export const createTicketSchema = z.object({
         priority: z.enum(["low", "medium", "high"], {
             error: "Invalid ticket priority"
         })
-    })
+    }).strict()
 });
 
 // Ticket update validation schema

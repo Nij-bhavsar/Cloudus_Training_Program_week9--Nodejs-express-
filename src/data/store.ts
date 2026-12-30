@@ -50,41 +50,53 @@ const users: User[] = [{
         "updatedAt": "2026-12-29T05:40:00.000Z"
     }];
 
-const tickets: Ticket[] = [{
+const tickets: Ticket[] = [
+    {
         id: 1,
         title: "Internet not working",
         description: "Unable to connect to the office Wi-Fi network.",
         status: "to-open",
-        priority: "high"
+        priority: "high",
+        createdBy: 4,
+        assignedTo: 2
     },
     {
         id: 2,
         title: "Laptop running slowly",
         description: "The laptop takes too much time to start applications.",
         status: "on-progress",
-        priority: "medium"
+        priority: "medium",
+        createdBy: 5,
+        assignedTo: 3
     },
     {
         id: 3,
         title: "Unable to login",
         description: "Getting an invalid credentials error while logging into the system.",
         status: "solved",
-        priority: "high"
+        priority: "high",
+        createdBy: 4,
+        assignedTo: 2
     },
     {
         id: 4,
         title: "Printer not responding",
         description: "The office printer is not responding to print requests.",
         status: "to-open",
-        priority: "low"
+        priority: "low",
+        createdBy: 4,
+        assignedTo: null
     },
     {
         id: 5,
         title: "Email service unavailable",
         description: "Unable to send or receive emails using the company email account.",
         status: "on-progress",
-        priority: "high"
-    }];
+        priority: "high",
+        createdBy: 5,
+        assignedTo: 3
+    }
+];
 
 const categories: Category[] = [
     { "id": 1, "name": "Account" },

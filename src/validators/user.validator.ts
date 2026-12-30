@@ -25,7 +25,7 @@ export const createUserSchema = z.object({
         role: z.enum(["admin", "agent", "user"], {
             error: "Invalid user role!"
         })
-    })
+    }).strict()
 });
 
 // User update validation schema
@@ -57,7 +57,7 @@ export const updateUserSchema = z.object({
         role: z.enum(["admin", "agent", "user"], {
             error: "Invalid user role!"
         })
-    })
+    }).strict()
 });
 
 // User ID parameter validation schema

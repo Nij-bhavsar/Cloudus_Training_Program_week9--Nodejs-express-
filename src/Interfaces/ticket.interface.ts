@@ -5,4 +5,6 @@ export interface Ticket {
     description: string;
     status: string;
     priority: string;
+    createdBy: number;
+    assignedTo: number | null;
 }

@@ -1,4 +1,3 @@
-
 import express from 'express';
 
 import {
@@ -10,6 +9,8 @@ import {
 } from '../controllers/comment.controller.js';
 
 import validateRequest from '../middleware/validateRequest.js';
+import authenticateUser from '../middleware/auth.js';
+import authorizeRoles from '../middleware/authorizeRoles.js';
 
 import {
     createCommentSchema,
@@ -19,12 +20,19 @@ import {
 
 const router = express.Router();
 
+// protected route 
+router.use(authenticateUser);
+
 // get all comments
-router.get("/", getAllComments);
+router.get(
+    "/",
+    authorizeRoles("admin", "agent"), 
+    getAllComments);
 
 // get comment by id
 router.get(
     "/:id",
+    authorizeRoles("admin", "agent", "user"),
     validateRequest(commentIdParamSchema),
     getCommentById
 );
@@ -32,6 +40,7 @@ router.get(
 // for creating comment
 router.post(
     "/",
+    authorizeRoles("admin", "agent", "user"),
     validateRequest(createCommentSchema),
     createComment
 );
@@ -39,6 +48,7 @@ router.post(
 // for updating the comment
 router.put(
     "/:id",
+    authorizeRoles("admin", "agent"),
     validateRequest(updateCommentSchema),
     updateComment
 );
@@ -46,6 +56,7 @@ router.put(
 // for deleting the comment
 router.delete(
     "/:id",
+    authorizeRoles("admin", "agent"),
     validateRequest(commentIdParamSchema),
     deleteComment
 );

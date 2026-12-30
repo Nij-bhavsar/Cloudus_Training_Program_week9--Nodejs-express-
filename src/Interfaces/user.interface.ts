@@ -8,3 +8,10 @@ export interface User {
     createdAt: string;
     updatedAt: string;
 };
+
+// auth interface
+export interface AuthUser {
+    id: number;
+    email: string;
+    role: "admin" | "agent" | "user";
+}
