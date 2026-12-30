@@ -9,9 +9,9 @@ export interface User {
     updatedAt: string;
 };
 
-// auth interface
+// auth user interface
 export interface AuthUser {
-    id: number;
+    id: string;
     email: string;
     role: "admin" | "agent" | "user";
 }

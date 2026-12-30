@@ -1,38 +1,51 @@
-import { users } from "../data/store.js";
-import type { User } from "../Interfaces/user.interface.js";
+import User from "../models/user.model.js";
 import { sendSuccess } from "../utils/response.js";
 import ApiError from "../utils/ApiError.js";
 import type { Request, Response } from "express";
 import bcrypt from "bcrypt";
 
 // get all users function
-function getAllUsers(_req: Request, res: Response) {
+async function getAllUsers(_req: Request, res: Response) {
 
-    // create a new array without password
-    const safeUsers = users.map((user) => {
-        const { password: _password, ...safeUser } = user;
+    // fetch all users without passwords
+    const safeUsers = await User.find().select("-password");
 
-        return safeUser;
-    });
-
-    return sendSuccess(res, 200, "All Users are fetched successfully!", safeUsers);
+    // send success response
+    return sendSuccess(
+        res,
+        200,
+        "All Users are fetched successfully!",
+        safeUsers.map((user) => ({
+            id: user._id.toString(),
+            name: user.name,
+            email: user.email,
+            role: user.role,
+            createdAt: user.createdAt,
+            updatedAt: user.updatedAt
+        }))
+    );
 }
 
 // get user by id function
-function getUserById(req: Request, res: Response) {
-    const userId = Number(req.params.id);
+async function getUserById(req: Request, res: Response) {
+    const userId = req.params.id;
 
-    // find user by id
-    const user = users.find(
-        (item) => item.id === userId
-    );
+    // find user by MongoDB ID
+    const user = await User.findById(userId).select("-password");
 
     if (!user) {
         throw new ApiError(404, "User does not exist");
     }
 
-    // remove password from user response
-    const { password: _password, ...safeUser } = user;
+    // prepare safe user response
+    const safeUser = {
+        id: user._id.toString(),
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt
+    };
 
     return sendSuccess(res, 200, "User retrieved successfully", safeUser);
 }
@@ -45,43 +58,34 @@ async function createUser(req: Request, res: Response) {
     const userEmail = email.toLowerCase();
 
     // check for duplicate email
-    const isDuplicateEmail = users.some(
-        (item) => item.email.toLowerCase() === userEmail
-    );
+    const existingUser = await User.findOne({
+        email: userEmail
+    });
 
-    if (isDuplicateEmail) {
+    if (existingUser) {
         throw new ApiError(409, "Email is already registered");
     }
-
-    const userRole = role as User["role"];
 
     // hash password
     const hashedPassword = await bcrypt.hash(password, 12);
 
-    // generating new ID
-    const newId = users.length > 0
-        ? Math.max(...users.map((item) => item.id)) + 1
-        : 1;
-
-    // generating current time
-    const currentTime = new Date().toISOString();
-
-    // create new user
-    const newUser = {
-        id: newId,
+    // create new user in MongoDB
+    const newUser = await User.create({
         name,
         email: userEmail,
         password: hashedPassword,
-        role: userRole,
-        createdAt: currentTime,
-        updatedAt: currentTime
+        role
+    });
+
+    // prepare safe user response
+    const safeUser = {
+        id: newUser._id.toString(),
+        name: newUser.name,
+        email: newUser.email,
+        role: newUser.role,
+        createdAt: newUser.createdAt,
+        updatedAt: newUser.updatedAt
     };
-
-    // remove password from response
-    const { password: _password, ...safeUser } = newUser;
-
-    // storing the new user
-    users.push(newUser);
 
     // send success response
     return sendSuccess(res, 201, "User created successfully", safeUser);
@@ -89,10 +93,10 @@ async function createUser(req: Request, res: Response) {
 
 // update user function
 async function updateUser(req: Request, res: Response) {
-    const userId = Number(req.params.id);
+    const userId = req.params.id;
 
     // find user
-    const user = users.find(item => item.id === userId);
+    const user = await User.findById(userId);
 
     if (!user) {
         throw new ApiError(404, "User does not exist!");
@@ -103,23 +107,21 @@ async function updateUser(req: Request, res: Response) {
     // normalize email
     const userEmail = email.toLowerCase();
 
-    const userRole = role as User["role"];
-
     // check duplicate email
-    const isDuplicateEmail = users.some(
-        item => item.id !== userId &&
-            item.email.toLowerCase() === userEmail
-    );
+    const existingUser = await User.findOne({
+        email: userEmail,
+        _id: { $ne: userId }
+    });
 
-    if (isDuplicateEmail) {
+    if (existingUser) {
         throw new ApiError(409, "Email is already registered");
     }
 
     // check whether any data has changed
     const isUnmodified =
         user.name === name &&
-        user.email.toLowerCase() === userEmail &&
-        user.role === userRole;
+        user.email === userEmail &&
+        user.role === role;
 
     // compare new password with existing password hash
     const isSamePassword = await bcrypt.compare(password, user.password);
@@ -137,34 +139,43 @@ async function updateUser(req: Request, res: Response) {
     user.name = name;
     user.email = userEmail;
     user.password = hashedPassword;
-    user.role = userRole;
-    user.updatedAt = new Date().toISOString();
+    user.role = role;
 
-    // remove password from response
-    const { password: _password, ...safeUser } = user;
+    await user.save();
+
+    // prepare safe user response
+    const safeUser = {
+        id: user._id.toString(),
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt
+    };
 
     return sendSuccess(res, 200, "User updated successfully!", safeUser);
 }
 
 // delete user function
-function deleteUser(req: Request, res: Response) {
-    const userId = Number(req.params.id);
+async function deleteUser(req: Request, res: Response) {
+    const userId = req.params.id;
 
-    // find the user index
-    const index = users.findIndex((item) => item.id === userId);
+    // delete user from MongoDB
+    const deletedUser = await User.findByIdAndDelete(userId);
 
-    if (index === -1) {
+    if (!deletedUser) {
         throw new ApiError(404, "User does not exist");
     }
 
-    // delete the user
-    const deletedUser = users.splice(index, 1);
-
-    // access the deleted user object
-    const userData = deletedUser[0];
-
-    // remove password hash from response
-    const { password: _password, ...safeUser } = userData;
+    // prepare safe user response
+    const safeUser = {
+        id: deletedUser._id.toString(),
+        name: deletedUser.name,
+        email: deletedUser.email,
+        role: deletedUser.role,
+        createdAt: deletedUser.createdAt,
+        updatedAt: deletedUser.updatedAt
+    };
 
     return sendSuccess(res, 200, "User deleted successfully", safeUser);
 }

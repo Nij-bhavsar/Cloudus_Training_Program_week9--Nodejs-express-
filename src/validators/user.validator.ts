@@ -1,5 +1,11 @@
 import { z } from "zod";
 
+// MongoDB ObjectId validation
+const objectIdSchema = z.string().regex(
+    /^[0-9a-fA-F]{24}$/,
+    "Invalid user ID"
+);
+
 // User creation validation schema
 export const createUserSchema = z.object({
     body: z.object({
@@ -31,7 +37,7 @@ export const createUserSchema = z.object({
 // User update validation schema
 export const updateUserSchema = z.object({
     params: z.object({
-        id: z.coerce.number().int().positive()
+        id: objectIdSchema
     }),
 
     body: z.object({
@@ -63,6 +69,6 @@ export const updateUserSchema = z.object({
 // User ID parameter validation schema
 export const userIdParamSchema = z.object({
     params: z.object({
-        id: z.coerce.number().int().positive()
+        id: objectIdSchema
     })
 });

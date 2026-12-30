@@ -1,10 +1,21 @@
 import "dotenv/config";
 import app from "./src/app.js";
+import connectDB from "./src/config/database.js";
 
-// acquire the port number
 const PORT = Number(process.env.PORT) || 3000;
 
-// start the server
-app.listen(PORT, () => {
-    console.log(`Service running on http://localhost:${PORT}`);
-});
+// start server after database connection
+async function startServer() {
+    try {
+        await connectDB();
+
+        app.listen(PORT, () => {
+            console.log(`Service running on http://localhost:${PORT}`);
+        });
+    } catch (error) {
+        console.error("Failed to start server:", error);
+        process.exit(1);
+    }
+}
+
+startServer();

@@ -1,4 +1,11 @@
+
 import { z } from "zod";
+
+// MongoDB ObjectId validation schema
+const objectIdSchema = z.string().regex(
+    /^[0-9a-fA-F]{24}$/,
+    "Invalid ticket ID"
+);
 
 // Ticket creation validation schema
 export const createTicketSchema = z.object({
@@ -24,7 +31,7 @@ export const createTicketSchema = z.object({
 // Ticket update validation schema
 export const updateTicketSchema = z.object({
     params: z.object({
-        id: z.coerce.number().int().positive()
+        id: objectIdSchema
     }),
 
     body: z.object({
@@ -49,6 +56,6 @@ export const updateTicketSchema = z.object({
 // Ticket ID parameter validation schema
 export const ticketIdParamSchema = z.object({
     params: z.object({
-        id: z.coerce.number().int().positive()
+        id: objectIdSchema
     })
 });

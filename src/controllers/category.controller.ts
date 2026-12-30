@@ -1,64 +1,79 @@
-import { categories } from "../data/store.js";
+import Category from "../models/category.model.js";
 import { sendSuccess } from "../utils/response.js";
 import type { Request, Response } from "express";
 import ApiError from "../utils/ApiError.js";
 
 // all category function
-function getAllCategories(_req: Request, res: Response) {
-    return sendSuccess(res, 200, "All categories are fetched successfully!", categories);
+async function getAllCategories(_req: Request, res: Response) {
+    const categories = await Category.find();
+
+    // prepare category response
+    const safeCategories = categories.map((category) => ({
+        id: category._id.toString(),
+        name: category.name
+    }));
+
+    return sendSuccess(
+        res,
+        200,
+        "All categories are fetched successfully!",
+        safeCategories
+    );
 }
 
 // category by id function
-function getCategoryById(_req: Request, _res: Response) {
-    const categoryId = Number(_req.params.id);
+async function getCategoryById(req: Request, res: Response) {
+    const categoryId = req.params.id;
 
-    const category = categories.find(
-        (item) => item.id === categoryId
-    );
+    // find category by MongoDB ID
+    const category = await Category.findById(categoryId);
 
     if (!category) {
         throw new ApiError(404, "Category does not exist");
     }
 
-    return sendSuccess(_res, 200, "Category retrieved successfully", category);
+    // prepare category response
+    const safeCategory = {
+        id: category._id.toString(),
+        name: category.name
+    };
+
+    return sendSuccess(res, 200, "Category retrieved successfully", safeCategory);
 }
 
 // to create category function
-function createCategory(req: Request, res: Response) {
+async function createCategory(req: Request, res: Response) {
     const { name } = req.body;
 
     // check for duplicate category
-    const isDuplicate = categories.some(
-        (item) => item.name.toLowerCase() === name.toLowerCase()
-    );
+    const existingCategory = await Category.findOne({
+        name: { $regex: `^${name}$`, $options: "i" }
+    });
 
-    if (isDuplicate) {
+    if (existingCategory) {
         throw new ApiError(409, "Category already exists");
     }
 
-    // generating new ID
-    const newId = categories.length > 0
-        ? Math.max(...categories.map((item) => item.id)) + 1
-        : 1;
-
-    // create new category
-    const newCategory = {
-        id: newId,
+    // create category in MongoDB
+    const newCategory = await Category.create({
         name
+    });
+
+    // prepare category response
+    const safeCategory = {
+        id: newCategory._id.toString(),
+        name: newCategory.name
     };
 
-    // storing the new category
-    categories.push(newCategory);
-
-    // send success response
-    return sendSuccess(res, 201, "Category created successfully", newCategory);
+    return sendSuccess(res, 201, "Category created successfully", safeCategory);
 }
 
 // update category function
-function updateCategory(req: Request, res: Response) {
-    const categoryId = Number(req.params.id);
+async function updateCategory(req: Request, res: Response) {
+    const categoryId = req.params.id;
 
-    const category = categories.find(item => item.id === categoryId);
+    // find category
+    const category = await Category.findById(categoryId);
 
     if (!category) {
         throw new ApiError(404, "Category does not exist!");
@@ -67,37 +82,47 @@ function updateCategory(req: Request, res: Response) {
     const { name } = req.body;
 
     // check for duplicate category
-    const isDuplicate = categories.some(
-        (item) =>
-            item.id !== categoryId &&
-            item.name.toLowerCase() === name.toLowerCase()
-    );
+    const existingCategory = await Category.findOne({
+        name: { $regex: `^${name}$`, $options: "i" },
+        _id: { $ne: categoryId }
+    });
 
-    if (isDuplicate) {
+    if (existingCategory) {
         throw new ApiError(409, "Category already exists");
     }
 
     // update category name
     category.name = name;
 
-    return sendSuccess(res, 200, "Category is modified!", category);
+    await category.save();
+
+    // prepare category response
+    const safeCategory = {
+        id: category._id.toString(),
+        name: category.name
+    };
+
+    return sendSuccess(res, 200, "Category is modified!", safeCategory);
 }
 
 // delete category function
-function deleteCategory(req: Request, res: Response) {
-    const categoryId = Number(req.params.id);
+async function deleteCategory(req: Request, res: Response) {
+    const categoryId = req.params.id;
 
-    // find the category index
-    const index = categories.findIndex((item) => item.id === categoryId);
+    // delete category from MongoDB
+    const deletedCategory = await Category.findByIdAndDelete(categoryId);
 
-    if (index === -1) {
+    if (!deletedCategory) {
         throw new ApiError(404, "Category does not exist");
     }
 
-    // delete the category
-    const deletedCategory = categories.splice(index, 1);
+    // prepare category response
+    const safeCategory = {
+        id: deletedCategory._id.toString(),
+        name: deletedCategory.name
+    };
 
-    return sendSuccess(res, 200, "Category deleted successfully", deletedCategory[0]);
+    return sendSuccess(res, 200, "Category deleted successfully", safeCategory);
 }
 
 export {

@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 import type { AuthUser } from "../Interfaces/user.interface.js";
 import ApiError from "../utils/ApiError.js";
 
-// authenticaton middleware
+// authentication middleware
 function authenticateUser(
     req: Request,
     _res: Response,
@@ -36,16 +36,18 @@ function authenticateUser(
         // verify JWT token
         const decoded = jwt.verify(token, jwtSecret);
 
-        // attach authenticated user information to request
+        // validate token payload
         if (
             typeof decoded === "string" ||
-            typeof decoded.id !== "number" ||
+            typeof decoded.id !== "string" ||
+            !/^[0-9a-fA-F]{24}$/.test(decoded.id) ||
             typeof decoded.email !== "string" ||
             !["admin", "agent", "user"].includes(decoded.role as string)
         ) {
             throw new ApiError(401, "Invalid token payload");
         }
 
+        // attach authenticated user information to request
         req.user = {
             id: decoded.id,
             email: decoded.email,

@@ -1,11 +1,15 @@
 import { z } from "zod";
 
+// MongoDB ObjectId validation schema
+const objectIdSchema = z.string().regex(
+    /^[0-9a-fA-F]{24}$/,
+    "Invalid ID"
+);
+
 // Comment creation validation schema
 export const createCommentSchema = z.object({
     body: z.object({
-        ticketId: z.coerce.number()
-            .int()
-            .positive(),
+        ticketId: objectIdSchema,
 
         message: z.string()
             .trim()
@@ -16,7 +20,7 @@ export const createCommentSchema = z.object({
 // Comment update validation schema
 export const updateCommentSchema = z.object({
     params: z.object({
-        id: z.coerce.number().int().positive()
+        id: objectIdSchema
     }),
 
     body: z.object({
@@ -29,6 +33,6 @@ export const updateCommentSchema = z.object({
 // Comment ID parameter validation schema
 export const commentIdParamSchema = z.object({
     params: z.object({
-        id: z.coerce.number().int().positive()
+        id: objectIdSchema
     })
 });

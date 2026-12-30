@@ -1,5 +1,4 @@
-import { users } from "../data/store.js";
-import type { User } from "../Interfaces/user.interface.js";
+import User from "../models/user.model.js";
 import { sendSuccess } from "../utils/response.js";
 import ApiError from "../utils/ApiError.js";
 import type { Request, Response } from "express";
@@ -14,41 +13,34 @@ async function registerUser(req: Request, res: Response) {
     const userEmail = email.toLowerCase();
 
     // check for duplicate email
-    const isDuplicateEmail = users.some(
-        (item) => item.email.toLowerCase() === userEmail
-    );
+    const existingUser = await User.findOne({
+        email: userEmail
+    });
 
-    if (isDuplicateEmail) {
+    if (existingUser) {
         throw new ApiError(409, "Email is already registered");
     }
 
     // hash password
     const hashedPassword = await bcrypt.hash(password, 12);
 
-    // generate new ID
-    const newId = users.length > 0
-        ? Math.max(...users.map((item) => item.id)) + 1
-        : 1;
-
-    // generate current timestamp
-    const currentTime = new Date().toISOString();
-
-    // create new user
-    const newUser: User = {
-        id: newId,
+    // create new user in MongoDB
+    const newUser = await User.create({
         name,
         email: userEmail,
         password: hashedPassword,
-        role: "user",
-        createdAt: currentTime,
-        updatedAt: currentTime
+        role: "user"
+    });
+
+    // prepare safe user response
+    const safeUser = {
+        id: newUser._id.toString(),
+        name: newUser.name,
+        email: newUser.email,
+        role: newUser.role,
+        createdAt: newUser.createdAt,
+        updatedAt: newUser.updatedAt
     };
-
-    // store the new user
-    users.push(newUser);
-
-    // remove password from response
-    const { password: _password, ...safeUser } = newUser;
 
     // send success response
     return sendSuccess(
@@ -67,10 +59,10 @@ async function loginUser(req: Request, res: Response) {
     // normalize email
     const userEmail = email.toLowerCase();
 
-    // find user by email
-    const existingUser = users.find(
-        (item) => item.email.toLowerCase() === userEmail
-    );
+    // find user by email in MongoDB
+    const existingUser = await User.findOne({
+        email: userEmail
+    });
 
     // check whether user exists
     if (!existingUser) {
@@ -97,7 +89,7 @@ async function loginUser(req: Request, res: Response) {
     // generate JWT token
     const token = jwt.sign(
         {
-            id: existingUser.id,
+            id: existingUser._id.toString(),
             email: existingUser.email,
             role: existingUser.role
         },
@@ -107,8 +99,15 @@ async function loginUser(req: Request, res: Response) {
         }
     );
 
-    // remove password from response
-    const { password: _password, ...safeUser } = existingUser;
+    // prepare safe user response
+    const safeUser = {
+        id: existingUser._id.toString(),
+        name: existingUser.name,
+        email: existingUser.email,
+        role: existingUser.role,
+        createdAt: existingUser.createdAt,
+        updatedAt: existingUser.updatedAt
+    };
 
     // send success response
     return sendSuccess(
