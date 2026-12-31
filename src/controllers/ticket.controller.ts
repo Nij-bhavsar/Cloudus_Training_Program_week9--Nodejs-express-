@@ -1,10 +1,10 @@
-
 import Ticket from "../models/ticket.model.js";
 import TicketHistory from "../models/ticketHistory.model.js";
 import Comment from "../models/comment.model.js";
 import { sendSuccess } from "../utils/response.js";
 import type { Request, Response } from "express";
 import ApiError from "../utils/ApiError.js";
+import type { TicketDocument } from "../models/ticket.model.js";
 
 // escape special regex characters
 function escapeRegex(value: string): string {
@@ -12,7 +12,7 @@ function escapeRegex(value: string): string {
 }
 
 // convert ticket document into response object
-function formatTicket(ticket: any) {
+function formatTicket(ticket: TicketDocument) {
     return {
         id: ticket._id.toString(),
         title: ticket.title,

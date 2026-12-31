@@ -1,4 +1,4 @@
-import mongoose, { Schema } from "mongoose";
+import mongoose, { Schema, type HydratedDocument, type InferSchemaType } from "mongoose";
 
 // Ticket schema
 const ticketSchema = new Schema(
@@ -41,6 +41,14 @@ const ticketSchema = new Schema(
         timestamps: false
     }
 );
+
+// Index for finding tickets assigned to an agent
+ticketSchema.index({ assignedTo: 1 });
+
+// Ticket document type
+export type TicketDocument = HydratedDocument<
+    InferSchemaType<typeof ticketSchema>
+>;
 
 // Ticket model
 const Ticket = mongoose.model("Ticket", ticketSchema);

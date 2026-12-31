@@ -3,9 +3,10 @@ import Ticket from "../models/ticket.model.js";
 import { sendSuccess } from "../utils/response.js";
 import type { Request, Response } from "express";
 import ApiError from "../utils/ApiError.js";
+import type { CommentDocument } from "../models/comment.model.js";
 
 // convert comment document into response object
-function formatComment(comment: any) {
+function formatComment(comment: CommentDocument) {
     return {
         id: comment._id.toString(),
         ticketId: comment.ticketId.toString(),

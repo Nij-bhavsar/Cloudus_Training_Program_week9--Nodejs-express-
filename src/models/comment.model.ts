@@ -1,4 +1,4 @@
-import mongoose, { Schema } from "mongoose";
+import mongoose, { Schema, type HydratedDocument, type InferSchemaType } from "mongoose";
 
 // Comment schema
 const commentSchema = new Schema(
@@ -19,6 +19,14 @@ const commentSchema = new Schema(
         timestamps: true
     }
 );
+
+// Index for finding comments by ticket ID
+commentSchema.index({ ticketId: 1 });
+
+// Comment document type
+export type CommentDocument = HydratedDocument<
+    InferSchemaType<typeof commentSchema>
+>;
 
 // Comment model
 const Comment = mongoose.model("Comment", commentSchema);

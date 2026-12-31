@@ -1,4 +1,4 @@
-import mongoose, { Schema } from "mongoose";
+import mongoose, { Schema, type HydratedDocument, type InferSchemaType } from "mongoose";
 
 // Ticket History schema
 const ticketHistorySchema = new Schema(
@@ -32,6 +32,14 @@ const ticketHistorySchema = new Schema(
         }
     }
 );
+
+// Index for finding ticket history by ticket ID
+ticketHistorySchema.index({ ticketId: 1 });
+
+// Ticket History document type
+export type TicketHistoryDocument = HydratedDocument<
+    InferSchemaType<typeof ticketHistorySchema>
+>;
 
 // Ticket History model
 const TicketHistory = mongoose.model("TicketHistory", ticketHistorySchema);

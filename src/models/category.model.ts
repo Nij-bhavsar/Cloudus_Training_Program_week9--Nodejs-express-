@@ -14,6 +14,18 @@ const categorySchema = new Schema(
     }
 );
 
+// Unique case-insensitive index for category name
+categorySchema.index(
+    { name: 1 },
+    {
+        unique: true,
+        collation: {
+            locale: "en",
+            strength: 2
+        }
+    }
+);
+
 // Category model
 const Category = mongoose.model("Category", categorySchema);
 
