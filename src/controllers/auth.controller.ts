@@ -10,7 +10,7 @@ async function registerUser(req: Request, res: Response) {
     const { name, email, password } = req.body;
 
     // normalize email
-    const userEmail = email.toLowerCase();
+    const userEmail = email.trim().toLowerCase();
 
     // check for duplicate email
     const existingUser = await User.findOne({

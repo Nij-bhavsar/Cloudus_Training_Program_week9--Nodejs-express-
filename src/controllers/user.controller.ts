@@ -55,7 +55,7 @@ async function createUser(req: Request, res: Response) {
     const { name, email, password, role } = req.body;
 
     // normalize email
-    const userEmail = email.toLowerCase();
+    const userEmail = email.trim().toLowerCase();
 
     // check for duplicate email
     const existingUser = await User.findOne({
@@ -105,7 +105,7 @@ async function updateUser(req: Request, res: Response) {
     const { name, email, password, role } = req.body;
 
     // normalize email
-    const userEmail = email.toLowerCase();
+    const userEmail = email.trim().toLowerCase();
 
     // check duplicate email
     const existingUser = await User.findOne({
@@ -117,28 +117,25 @@ async function updateUser(req: Request, res: Response) {
         throw new ApiError(409, "Email is already registered");
     }
 
-    // check whether any data has changed
+    // check whether user details have changed
     const isUnmodified =
         user.name === name &&
         user.email === userEmail &&
-        user.role === role;
+        user.role === role &&
+        password === undefined;
 
-    // compare new password with existing password hash
-    const isSamePassword = await bcrypt.compare(password, user.password);
-
-    if (isUnmodified && isSamePassword) {
+    if (isUnmodified) {
         throw new ApiError(400, "No change in user-data!");
     }
 
-    // hash the new password
-    const hashedPassword = isSamePassword
-        ? user.password
-        : await bcrypt.hash(password, 12);
+    // update password only when a new password is provided
+    if (password !== undefined) {
+        user.password = await bcrypt.hash(password, 12);
+    }
 
     // update user information
     user.name = name;
     user.email = userEmail;
-    user.password = hashedPassword;
     user.role = role;
 
     await user.save();

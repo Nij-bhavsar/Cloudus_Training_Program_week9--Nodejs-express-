@@ -5,6 +5,19 @@ import { sendSuccess } from "../utils/response.js";
 import type { Request, Response } from "express";
 import ApiError from "../utils/ApiError.js";
 import type { TicketDocument } from "../models/ticket.model.js";
+import Category from "../models/category.model.js";
+import mongoose from "mongoose";
+
+// populated category type
+type PopulatedCategory = {
+    _id: import("mongoose").Types.ObjectId;
+    name: string;
+};
+
+// populated ticket type
+type PopulatedTicket = Omit<TicketDocument, "categoryId"> & {
+    categoryId: PopulatedCategory;
+};
 
 // escape special regex characters
 function escapeRegex(value: string): string {
@@ -12,13 +25,25 @@ function escapeRegex(value: string): string {
 }
 
 // convert ticket document into response object
-function formatTicket(ticket: TicketDocument) {
+function formatTicket(ticket: TicketDocument | PopulatedTicket) {
+    const category = ticket.categoryId;
+
     return {
         id: ticket._id.toString(),
         title: ticket.title,
         description: ticket.description,
         status: ticket.status,
         priority: ticket.priority,
+
+        category: "name" in category
+            ? {
+                id: category._id.toString(),
+                name: category.name
+            }
+            : {
+                id: category.toString()
+            },
+
         createdBy: ticket.createdBy.toString(),
         assignedTo: ticket.assignedTo
             ? ticket.assignedTo.toString()
@@ -28,6 +53,9 @@ function formatTicket(ticket: TicketDocument) {
 
 // get all tickets function
 async function getAllTickets(req: Request, res: Response) {
+
+    const tickets = await Ticket.find()
+    .populate<{ categoryId: PopulatedCategory }>("categoryId", "name");
 
     // get authenticated user
     const user = req.user!;
@@ -47,7 +75,7 @@ async function getAllTickets(req: Request, res: Response) {
     // get tickets assigned to the logged-in agent
     const assignedTickets = await Ticket.find({
         assignedTo: user.id
-    });
+    }).populate<{ categoryId: PopulatedCategory }>("categoryId", "name");
 
     return sendSuccess(
         res,
@@ -61,7 +89,8 @@ async function getAllTickets(req: Request, res: Response) {
 async function getTicketById(req: Request, res: Response) {
     const ticketId = req.params.id;
 
-    const ticket = await Ticket.findById(ticketId);
+    const ticket = await Ticket.findById(ticketId)
+        .populate<{ categoryId: PopulatedCategory }>("categoryId", "name");
 
     if (!ticket) {
         throw new ApiError(404, "Ticket does not exist");
@@ -101,7 +130,14 @@ async function getTicketById(req: Request, res: Response) {
 
 // create ticket function
 async function createTicket(req: Request, res: Response) {
-    const { title, description, status, priority } = req.body;
+    const { title, description, status, priority, categoryId } = req.body;
+
+    // check whether category exists
+    const category = await Category.findById(categoryId);
+
+    if (!category) {
+        throw new ApiError(404, "Category does not exist");
+    }
 
     // check for duplicate ticket title
     const isDuplicate = await Ticket.findOne({
@@ -121,6 +157,7 @@ async function createTicket(req: Request, res: Response) {
         description,
         status,
         priority,
+        categoryId,
         createdBy: req.user!.id,
         assignedTo: null
     });
@@ -132,6 +169,11 @@ async function createTicket(req: Request, res: Response) {
         oldValue: "",
         newValue: newTicket.title
     });
+
+    await newTicket.populate<{ categoryId: PopulatedCategory }>(
+        "categoryId",
+        "name"
+    );
 
     // send success response
     return sendSuccess(
@@ -165,13 +207,21 @@ async function updateTicket(req: Request, res: Response) {
         );
     }
 
-    const { title, description, status, priority } = req.body;
+    const { title, description, status, priority, categoryId } = req.body;
+
+    // check whether category exists
+    const category = await Category.findById(categoryId);
+
+    if (!category) {
+        throw new ApiError(404, "Category does not exist");
+    }
 
     // storing old ticket values
     const oldTitle = ticket.title;
     const oldDescription = ticket.description;
     const oldStatus = ticket.status;
     const oldPriority = ticket.priority;
+    const oldCategoryId = ticket.categoryId.toString();
 
     // check for duplicate ticket title
     const isDuplicate = await Ticket.findOne({
@@ -191,7 +241,9 @@ async function updateTicket(req: Request, res: Response) {
         oldTitle === title &&
         oldDescription === description &&
         oldStatus === status &&
-        oldPriority === priority
+        oldPriority === priority &&
+        oldPriority === priority &&
+        oldCategoryId === categoryId
     ) {
         throw new ApiError(
             400,
@@ -238,13 +290,26 @@ async function updateTicket(req: Request, res: Response) {
         });
     }
 
+    if (oldCategoryId !== categoryId) {
+        historyEntries.push({
+            ticketId: ticket._id,
+            action: "category-updated",
+            oldValue: oldCategoryId,
+            newValue: categoryId
+        });
+    }
+
     // update ticket properties
     ticket.title = title;
     ticket.description = description;
     ticket.status = status;
     ticket.priority = priority;
+    ticket.categoryId = new mongoose.Types.ObjectId(categoryId);
 
-    await ticket.save();
+    await ticket.populate<{ categoryId: PopulatedCategory }>(
+        "categoryId",
+        "name"
+    );
 
     // save ticket history
     await TicketHistory.insertMany(historyEntries);

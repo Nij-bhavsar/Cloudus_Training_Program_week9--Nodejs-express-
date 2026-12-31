@@ -24,7 +24,9 @@ export const createTicketSchema = z.object({
 
         priority: z.enum(["low", "medium", "high"], {
             error: "Invalid ticket priority"
-        })
+        }),
+
+        categoryId: objectIdSchema
     }).strict()
 });
 
@@ -49,7 +51,9 @@ export const updateTicketSchema = z.object({
 
         priority: z.enum(["low", "medium", "high"], {
             error: "Invalid ticket priority"
-        })
+        }),
+
+        categoryId: objectIdSchema
     })
 });
 

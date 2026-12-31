@@ -1,5 +1,5 @@
 import express from "express";
-import defaultMessage from "./utils/default.js"
+import defaultMessage from "./utils/default.js";
 import logger from "./middleware/logger.js";
 import errorHandler from "./middleware/errorHandler.js";
 import authRoutes from "./routes/auth.routes.js";

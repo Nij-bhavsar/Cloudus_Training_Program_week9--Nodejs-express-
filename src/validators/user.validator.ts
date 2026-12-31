@@ -1,3 +1,4 @@
+
 import { z } from "zod";
 
 // MongoDB ObjectId validation
@@ -58,7 +59,8 @@ export const updateUserSchema = z.object({
             .refine(
                 (password) => Buffer.byteLength(password, "utf8") <= 72,
                 "Password cannot exceed 72 UTF-8 bytes"
-            ),
+            )
+            .optional(),
 
         role: z.enum(["admin", "agent", "user"], {
             error: "Invalid user role!"

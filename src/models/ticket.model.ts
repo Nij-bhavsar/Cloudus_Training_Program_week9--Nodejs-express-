@@ -17,12 +17,20 @@ const ticketSchema = new Schema(
 
         status: {
             type: String,
+            enum: ["to-open", "on-progress", "solved"],
             required: true
         },
 
         priority: {
             type: String,
+            enum: ["low", "medium", "high"],
             required: true
+        },
+
+        categoryId: {
+        type: Schema.Types.ObjectId,
+        ref: "Category",
+        required: true
         },
 
         createdBy: {

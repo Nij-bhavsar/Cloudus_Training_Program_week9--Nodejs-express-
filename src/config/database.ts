@@ -8,14 +8,9 @@ async function connectDB(): Promise<void> {
         throw new Error("MongoDB connection URL is not configured");
     }
 
-    try {
-        await mongoose.connect(mongoUri);
+    await mongoose.connect(mongoUri);
 
-        console.log("MongoDB connected successfully!");
-    } catch (error) {
-        console.error("MongoDB connection failed:", error);
-        process.exit(1);
-    }
+    console.log("MongoDB connected successfully!");
 }
 
 export default connectDB;

@@ -47,7 +47,10 @@ async function createCategory(req: Request, res: Response) {
 
     // check for duplicate category
     const existingCategory = await Category.findOne({
-        name: { $regex: `^${name}$`, $options: "i" }
+        name: name.trim()
+    }).collation({
+        locale: "en",
+        strength: 2
     });
 
     if (existingCategory) {
@@ -83,8 +86,11 @@ async function updateCategory(req: Request, res: Response) {
 
     // check for duplicate category
     const existingCategory = await Category.findOne({
-        name: { $regex: `^${name}$`, $options: "i" },
+        name: name.trim(),
         _id: { $ne: categoryId }
+    }).collation({
+        locale: "en",
+        strength: 2
     });
 
     if (existingCategory) {
