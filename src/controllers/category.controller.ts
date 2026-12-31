@@ -94,7 +94,7 @@ async function updateCategory(req: Request, res: Response) {
     });
 
     if (existingCategory) {
-        throw new ApiError(409, "Category already exists");
+        throw new ApiError(409, "Category already exists!!");
     }
 
     // update category name

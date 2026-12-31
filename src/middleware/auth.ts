@@ -4,10 +4,7 @@ import type { AuthUser } from "../Interfaces/user.interface.js";
 import ApiError from "../utils/ApiError.js";
 
 // authentication middleware
-function authenticateUser(
-    req: Request,
-    _res: Response,
-    next: NextFunction
+function authenticateUser(req: Request, _res: Response, next: NextFunction
 ) {
     // get authorization header
     const authHeader = req.headers.authorization;

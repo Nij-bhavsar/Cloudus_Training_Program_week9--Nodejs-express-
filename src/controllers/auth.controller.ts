@@ -51,7 +51,6 @@ async function registerUser(req: Request, res: Response) {
     );
 }
 
-
 // login user function
 async function loginUser(req: Request, res: Response) {
     const { email, password } = req.body;
@@ -66,7 +65,7 @@ async function loginUser(req: Request, res: Response) {
 
     // check whether user exists
     if (!existingUser) {
-        throw new ApiError(401, "Invalid email or password");
+        throw new ApiError(401, "Invalid email");
     }
 
     // compare entered password with stored password hash
@@ -76,7 +75,7 @@ async function loginUser(req: Request, res: Response) {
     );
 
     if (!isPasswordValid) {
-        throw new ApiError(401, "Invalid email or password");
+        throw new ApiError(401, "Invalid password");
     }
 
     // get JWT secret
