@@ -13,7 +13,7 @@ export const createCommentSchema = z.object({
 
         message: z.string()
             .trim()
-            .min(1, "Comment message is required")
+            .min(1, "Comment message is required!!")
     })
 });
 
@@ -26,7 +26,7 @@ export const updateCommentSchema = z.object({
     body: z.object({
         message: z.string()
             .trim()
-            .min(1, "Comment message is required")
+            .min(1, "Comment message is required!!")
     })
 });
 

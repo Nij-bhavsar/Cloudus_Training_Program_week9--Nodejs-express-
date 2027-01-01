@@ -29,7 +29,7 @@ async function getAllComments(req: Request, res: Response) {
         return sendSuccess(
             res,
             200,
-            "All comments are fetched successfully!",
+            "All comments are fetched successfully",
             comments.map(formatComment)
         );
     }
@@ -51,7 +51,7 @@ async function getAllComments(req: Request, res: Response) {
     return sendSuccess(
         res,
         200,
-        "Comments fetched successfully!",
+        "Comments fetched successfully",
         filteredComments.map(formatComment)
     );
 }
@@ -64,14 +64,14 @@ async function getCommentById(req: Request, res: Response) {
     const comment = await Comment.findById(commentId);
 
     if (!comment) {
-        throw new ApiError(404, "Comment does not exist");
+        throw new ApiError(404, "Comment does not exist!!");
     }
 
     // Find associated ticket
     const ticket = await Ticket.findById(comment.ticketId);
 
     if (!ticket) {
-        throw new ApiError(404, "Ticket does not exist");
+        throw new ApiError(404, "Ticket does not exist!!");
     }
 
     // Get authenticated user
@@ -84,7 +84,7 @@ async function getCommentById(req: Request, res: Response) {
     ) {
         throw new ApiError(
             403,
-            "You do not have permission to access this comment"
+            "You do not have permission to access this comment!!!"
         );
     }
 
@@ -94,7 +94,7 @@ async function getCommentById(req: Request, res: Response) {
     ) {
         throw new ApiError(
             403,
-            "You do not have permission to access this comment"
+            "You do not have permission to access this comment!!!"
         );
     }
 
@@ -127,7 +127,7 @@ async function createComment(req: Request, res: Response) {
     ) {
         throw new ApiError(
             403,
-            "You do not have permission to comment this ticket!"
+            "You do not have permission to comment this ticket!!!"
         );
     }
 
@@ -137,7 +137,7 @@ async function createComment(req: Request, res: Response) {
     ) {
         throw new ApiError(
             403,
-            "You do not have permission to comment on this ticket!"
+            "You do not have permission to comment on this ticket!!!"
         );
     }
 
@@ -164,14 +164,14 @@ async function updateComment(req: Request, res: Response) {
     const comment = await Comment.findById(commentId);
 
     if (!comment) {
-        throw new ApiError(404, "Comment does not exist!");
+        throw new ApiError(404, "Comment does not exist!!");
     }
 
     // find associated ticket
     const ticket = await Ticket.findById(comment.ticketId);
 
     if (!ticket) {
-        throw new ApiError(404, "Ticket does not exist");
+        throw new ApiError(404, "Ticket does not exist!!");
     }
 
     // get authenticated user
@@ -184,7 +184,7 @@ async function updateComment(req: Request, res: Response) {
     ) {
         throw new ApiError(
             403,
-            "You do not have permission to update this comment!"
+            "You do not have permission to update this comment!!!"
         );
     }
 
@@ -219,14 +219,14 @@ async function deleteComment(req: Request, res: Response) {
     const comment = await Comment.findById(commentId);
 
     if (!comment) {
-        throw new ApiError(404, "Comment does not exist");
+        throw new ApiError(404, "Comment does not exist!!");
     }
 
     // find associated ticket
     const ticket = await Ticket.findById(comment.ticketId);
 
     if (!ticket) {
-        throw new ApiError(404, "Ticket does not exist");
+        throw new ApiError(404, "Ticket does not exist!!");
     }
 
     // get authenticated user
@@ -239,7 +239,7 @@ async function deleteComment(req: Request, res: Response) {
     ) {
         throw new ApiError(
             403,
-            "You do not have permission to delete this comment!!"
+            "You do not have permission to delete this comment!!!"
         );
     }
 
@@ -249,7 +249,7 @@ async function deleteComment(req: Request, res: Response) {
     return sendSuccess(
         res,
         200,
-        "Comment deleted successfully",
+        "Comment deleted successfully!",
         formatComment(comment)
     );
 }

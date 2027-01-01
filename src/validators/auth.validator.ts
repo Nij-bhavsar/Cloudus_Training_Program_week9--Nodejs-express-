@@ -6,22 +6,22 @@ export const registerSchema = z.object({
         // your validations here
         name: z.string()
             .trim()
-            .min(1, "User name is required"),
+            .min(1, "User name is required!"),
 
         email: z.string()
             .trim()
             .toLowerCase()
             .pipe(
                 z.email({
-                    error: "Please provide a valid email address"
+                    error: "Please provide a valid email address!"
                 })
             ),
 
         password: z.string()
-            .min(8, "Password must contain at least 8 characters")
+            .min(8, "Password must contain at least 8 characters!!")
             .refine(
                 (password) => Buffer.byteLength(password, "utf8") <= 72,
-                "Password cannot exceed 72 UTF-8 bytes"
+                "Password cannot exceed 72 UTF-8 bytes!!"
             )
     })
 });
@@ -34,11 +34,11 @@ export const loginSchema = z.object({
             .toLowerCase()
             .pipe(
                 z.email({
-                    error: "Please provide a valid email address"
+                    error: "Please provide a valid email address!!"
                 })
             ),
 
         password: z.string()
-            .min(1, "Password is required")
+            .min(1, "Password is required!!")
     })
 });

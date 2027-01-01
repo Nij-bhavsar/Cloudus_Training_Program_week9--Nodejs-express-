@@ -3,7 +3,7 @@ import { z } from "zod";
 // MongoDB ObjectId validation schema
 const objectIdSchema = z.string().regex(
     /^[0-9a-fA-F]{24}$/,
-    "Invalid ID"
+    "Invalid ID!!"
 );
 
 // Ticket history ID parameter validation schema

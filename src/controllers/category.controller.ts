@@ -16,7 +16,7 @@ async function getAllCategories(_req: Request, res: Response) {
     return sendSuccess(
         res,
         200,
-        "All categories are fetched successfully!",
+        "All categories are fetched successfully",
         safeCategories
     );
 }
@@ -29,7 +29,7 @@ async function getCategoryById(req: Request, res: Response) {
     const category = await Category.findById(categoryId);
 
     if (!category) {
-        throw new ApiError(404, "Category does not exist");
+        throw new ApiError(404, "Category does not exist!!");
     }
 
     // prepare category response
@@ -54,7 +54,7 @@ async function createCategory(req: Request, res: Response) {
     });
 
     if (existingCategory) {
-        throw new ApiError(409, "Category already exists");
+        throw new ApiError(409, "Category already exists!!");
     }
 
     // create category in MongoDB
@@ -79,7 +79,7 @@ async function updateCategory(req: Request, res: Response) {
     const category = await Category.findById(categoryId);
 
     if (!category) {
-        throw new ApiError(404, "Category does not exist!");
+        throw new ApiError(404, "Category does not exist!!");
     }
 
     const { name } = req.body;
@@ -119,7 +119,7 @@ async function deleteCategory(req: Request, res: Response) {
     const deletedCategory = await Category.findByIdAndDelete(categoryId);
 
     if (!deletedCategory) {
-        throw new ApiError(404, "Category does not exist");
+        throw new ApiError(404, "Category does not exist!!");
     }
 
     // prepare category response
@@ -128,7 +128,7 @@ async function deleteCategory(req: Request, res: Response) {
         name: deletedCategory.name
     };
 
-    return sendSuccess(res, 200, "Category deleted successfully", safeCategory);
+    return sendSuccess(res, 200, "Category deleted successfully!", safeCategory);
 }
 
 export {

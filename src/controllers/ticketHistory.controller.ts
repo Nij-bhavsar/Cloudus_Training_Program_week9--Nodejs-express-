@@ -30,7 +30,7 @@ async function getAllTicketHistory(req: Request, res: Response) {
         return sendSuccess(
             res,
             200,
-            "All ticket history records are fetched successfully!!",
+            "All ticket history records are fetched successfully",
             history.map(formatTicketHistory)
         );
     }
@@ -52,7 +52,7 @@ async function getAllTicketHistory(req: Request, res: Response) {
     return sendSuccess(
         res,
         200,
-        "All ticket history records are fetched successfully!",
+        "All ticket history records are fetched successfully",
         history.map(formatTicketHistory)
     );
 }
@@ -65,14 +65,14 @@ async function getTicketHistoryById(req: Request, res: Response) {
     const history = await TicketHistory.findById(historyId);
 
     if (!history) {
-        throw new ApiError(404, "Ticket history does not exist");
+        throw new ApiError(404, "Ticket history does not exist!!");
     }
 
     // find the ticket associated with this history
     const ticket = await Ticket.findById(history.ticketId);
 
     if (!ticket) {
-        throw new ApiError(404, "Ticket does not exist");
+        throw new ApiError(404, "Ticket does not exist!!");
     }
 
     // get authenticated user
@@ -85,7 +85,7 @@ async function getTicketHistoryById(req: Request, res: Response) {
     ) {
         throw new ApiError(
             403,
-            "You do not have permission to access this ticket history"
+            "You do not have permission to access this ticket history!!!"
         );
     }
 
@@ -95,14 +95,14 @@ async function getTicketHistoryById(req: Request, res: Response) {
     ) {
         throw new ApiError(
             403,
-            "You do not have permission to access this ticket history"
+            "You do not have permission to access this ticket history!!!"
         );
     }
 
     return sendSuccess(
         res,
         200,
-        "Ticket history retrieved successfully!",
+        "Ticket history retrieved successfully",
         formatTicketHistory(history)
     );
 }
@@ -115,7 +115,7 @@ async function getTicketHistoryByTicketId(req: Request, res: Response) {
     const ticket = await Ticket.findById(ticketId);
 
     if (!ticket) {
-        throw new ApiError(404, "Ticket does not exist");
+        throw new ApiError(404, "Ticket does not exist!!");
     }
 
     // get authenticated user
@@ -128,7 +128,7 @@ async function getTicketHistoryByTicketId(req: Request, res: Response) {
     ) {
         throw new ApiError(
             403,
-            "You do not have permission to access this ticket history!!"
+            "You do not have permission to access this ticket history!!!"
         );
     }
 
@@ -138,7 +138,7 @@ async function getTicketHistoryByTicketId(req: Request, res: Response) {
     ) {
         throw new ApiError(
             403,
-            "You do not have permission to access this ticket history!"
+            "You do not have permission to access this ticket history!!!"
         );
     }
 
@@ -150,7 +150,7 @@ async function getTicketHistoryByTicketId(req: Request, res: Response) {
     return sendSuccess(
         res,
         200,
-        "Ticket history retrieved successfully!",
+        "Ticket history retrieved successfully",
         history.map(formatTicketHistory)
     );
 }

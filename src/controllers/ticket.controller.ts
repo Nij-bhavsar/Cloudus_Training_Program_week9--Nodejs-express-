@@ -28,21 +28,34 @@ function escapeRegex(value: string): string {
 function formatTicket(ticket: TicketDocument | PopulatedTicket) {
     const category = ticket.categoryId;
 
+    let formattedCategory = null;
+
+    // check whether category exists
+    if (category) {
+        // check whether category is populated
+        if (
+            typeof category === "object" &&
+            "name" in category
+        ) {
+            formattedCategory = {
+                id: category._id.toString(),
+                name: category.name
+            };
+        } else {
+            // category exists but is not populated
+            formattedCategory = {
+                id: category.toString()
+            };
+        }
+    }
+
     return {
         id: ticket._id.toString(),
         title: ticket.title,
         description: ticket.description,
         status: ticket.status,
         priority: ticket.priority,
-
-        category: "name" in category
-            ? {
-                id: category._id.toString(),
-                name: category.name
-            }
-            : {
-                id: category.toString()
-            },
+        category: formattedCategory,
 
         createdBy: ticket.createdBy.toString(),
         assignedTo: ticket.assignedTo
@@ -54,20 +67,21 @@ function formatTicket(ticket: TicketDocument | PopulatedTicket) {
 // get all tickets function
 async function getAllTickets(req: Request, res: Response) {
 
-    const tickets = await Ticket.find()
-    .populate<{ categoryId: PopulatedCategory }>("categoryId", "name");
-
     // get authenticated user
     const user = req.user!;
 
     // admin can access all tickets
     if (user.role === "admin") {
-        const tickets = await Ticket.find();
+        const tickets = await Ticket.find()
+            .populate<{ categoryId: PopulatedCategory }>(
+                "categoryId",
+                "name"
+            );
 
         return sendSuccess(
             res,
             200,
-            "All tickets are fetched successfully!",
+            "All tickets are fetched successfully",
             tickets.map(formatTicket)
         );
     }
@@ -75,12 +89,15 @@ async function getAllTickets(req: Request, res: Response) {
     // get tickets assigned to the logged-in agent
     const assignedTickets = await Ticket.find({
         assignedTo: user.id
-    }).populate<{ categoryId: PopulatedCategory }>("categoryId", "name");
+    }).populate<{ categoryId: PopulatedCategory }>(
+        "categoryId",
+        "name"
+    );
 
     return sendSuccess(
         res,
         200,
-        "All tickets are fetched successfully!",
+        "All tickets are fetched successfully",
         assignedTickets.map(formatTicket)
     );
 }
@@ -93,7 +110,7 @@ async function getTicketById(req: Request, res: Response) {
         .populate<{ categoryId: PopulatedCategory }>("categoryId", "name");
 
     if (!ticket) {
-        throw new ApiError(404, "Ticket does not exist");
+        throw new ApiError(404, "Ticket does not exist!!");
     }
 
     // checks the users
@@ -106,7 +123,7 @@ async function getTicketById(req: Request, res: Response) {
     ) {
         throw new ApiError(
             403,
-            "You do not have permission to access this ticket!"
+            "You do not have permission to access this ticket!!!"
         );
     }
 
@@ -116,7 +133,7 @@ async function getTicketById(req: Request, res: Response) {
     ) {
         throw new ApiError(
             403,
-            "You do not have permission to access this ticket!!"
+            "You do not have permission to access this ticket!!!"
         );
     }
 
@@ -136,7 +153,7 @@ async function createTicket(req: Request, res: Response) {
     const category = await Category.findById(categoryId);
 
     if (!category) {
-        throw new ApiError(404, "Category does not exist");
+        throw new ApiError(404, "Category does not exist!!");
     }
 
     // check for duplicate ticket title
@@ -148,7 +165,7 @@ async function createTicket(req: Request, res: Response) {
     });
 
     if (isDuplicate) {
-        throw new ApiError(409, "Ticket already exists");
+        throw new ApiError(409, "Ticket already exists!!");
     }
 
     // create new ticket
@@ -191,7 +208,7 @@ async function updateTicket(req: Request, res: Response) {
     const ticket = await Ticket.findById(ticketId);
 
     if (!ticket) {
-        throw new ApiError(404, "Ticket does not exist!");
+        throw new ApiError(404, "Ticket does not exist!!");
     }
 
     // check ticket assignment
@@ -203,7 +220,7 @@ async function updateTicket(req: Request, res: Response) {
     ) {
         throw new ApiError(
             403,
-            "You do not have permission to update this ticket!!"
+            "You do not have permission to update this ticket!!!"
         );
     }
 
@@ -213,7 +230,7 @@ async function updateTicket(req: Request, res: Response) {
     const category = await Category.findById(categoryId);
 
     if (!category) {
-        throw new ApiError(404, "Category does not exist");
+        throw new ApiError(404, "Category does not exist!!");
     }
 
     // storing old ticket values
@@ -233,7 +250,7 @@ async function updateTicket(req: Request, res: Response) {
     });
 
     if (isDuplicate) {
-        throw new ApiError(409, "Ticket already exists");
+        throw new ApiError(409, "Ticket already exists!!");
     }
 
     // check whether submitted data is the same as existing data
@@ -247,7 +264,7 @@ async function updateTicket(req: Request, res: Response) {
     ) {
         throw new ApiError(
             400,
-            "No changes detected in ticket data"
+            "No changes detected in ticket data!"
         );
     }
 
@@ -330,7 +347,7 @@ async function deleteTicket(req: Request, res: Response) {
     const ticket = await Ticket.findById(ticketId);
 
     if (!ticket) {
-        throw new ApiError(404, "Ticket does not exist");
+        throw new ApiError(404, "Ticket does not exist!!");
     }
 
     // delete associated comments
@@ -345,7 +362,7 @@ async function deleteTicket(req: Request, res: Response) {
     return sendSuccess(
         res,
         200,
-        "Ticket deleted successfully",
+        "Ticket deleted successfully!",
         formatTicket(ticket)
     );
 }

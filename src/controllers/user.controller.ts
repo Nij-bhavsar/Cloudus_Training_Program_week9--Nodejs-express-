@@ -14,7 +14,7 @@ async function getAllUsers(_req: Request, res: Response) {
     return sendSuccess(
         res,
         200,
-        "All Users are fetched successfully!",
+        "All Users are fetched successfully",
         safeUsers.map((user) => ({
             id: user._id.toString(),
             name: user.name,
@@ -34,7 +34,7 @@ async function getUserById(req: Request, res: Response) {
     const user = await User.findById(userId).select("-password");
 
     if (!user) {
-        throw new ApiError(404, "User does not exist");
+        throw new ApiError(404, "User does not exist!!");
     }
 
     // prepare safe user response
@@ -63,7 +63,7 @@ async function createUser(req: Request, res: Response) {
     });
 
     if (existingUser) {
-        throw new ApiError(409, "Email is already registered");
+        throw new ApiError(409, "Email is already registered!!");
     }
 
     // hash password
@@ -99,7 +99,7 @@ async function updateUser(req: Request, res: Response) {
     const user = await User.findById(userId);
 
     if (!user) {
-        throw new ApiError(404, "User does not exist!");
+        throw new ApiError(404, "User does not exist!!");
     }
 
     const { name, email, password, role } = req.body;
@@ -114,7 +114,7 @@ async function updateUser(req: Request, res: Response) {
     });
 
     if (existingUser) {
-        throw new ApiError(409, "Email is already registered");
+        throw new ApiError(409, "Email is already registered!!");
     }
 
     // check whether user details have changed
@@ -161,7 +161,7 @@ async function deleteUser(req: Request, res: Response) {
     const deletedUser = await User.findByIdAndDelete(userId);
 
     if (!deletedUser) {
-        throw new ApiError(404, "User does not exist");
+        throw new ApiError(404, "User does not exist!!");
     }
 
     // prepare safe user response
@@ -174,7 +174,7 @@ async function deleteUser(req: Request, res: Response) {
         updatedAt: deletedUser.updatedAt
     };
 
-    return sendSuccess(res, 200, "User deleted successfully", safeUser);
+    return sendSuccess(res, 200, "User deleted successfully!", safeUser);
 }
 
 export {

@@ -16,18 +16,18 @@ const errorHandler: ErrorRequestHandler = (err: unknown, _req, res, next) => {
         : new Error(String(err));
 
     let statusCode = 500;
-    let message = "Internal server error";
+    let message = "Internal server error!";
 
     // Handle duplicate key errors
     if (error.code === 11000) {
         statusCode = 409;
-        message = "A record with this value already exists";
+        message = "A record with this value already exists!!";
     }
 
     // Handle invalid MongoDB values and ObjectIds
     else if (error instanceof mongoose.Error.CastError) {
         statusCode = 400;
-        message = "Invalid ID or database value";
+        message = "Invalid ID or database value!!";
     }
 
     // Handle Mongoose schema validation errors

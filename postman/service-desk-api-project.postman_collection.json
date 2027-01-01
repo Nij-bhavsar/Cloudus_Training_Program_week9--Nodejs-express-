@@ -63,8 +63,8 @@
                   "const response = pm.response.json();",
                   "",
                   "if (response.success && response.data.token) {",
-                  "    pm.environment.set(\"token\", response.data.token);",
-                  "    pm.environment.set(\"userId\", response.data.user.id);",
+                  "    pm.collectionVariables.set(\"token\", response.data.token);",
+                  "    pm.collectionVariables.set(\"userId\", response.data.user.id);",
                   "}"
                 ],
                 "type": "text/javascript",

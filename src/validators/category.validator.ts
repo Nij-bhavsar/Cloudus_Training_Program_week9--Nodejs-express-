@@ -11,7 +11,7 @@ export const createCategorySchema = z.object({
     body: z.object({
         name: z.string()
             .trim()
-            .min(1, "Category name is required!")
+            .min(1, "Category name is required!!")
     })
 });
 
@@ -24,7 +24,7 @@ export const updateCategorySchema = z.object({
     body: z.object({
         name: z.string()
             .trim()
-            .min(1, "Category name is required!")
+            .min(1, "Category name is required!!")
     })
 });
 
