@@ -16,7 +16,7 @@ async function authenticateUser(
 
     // check whether authorization header exists
     if (!authHeader) {
-        throw new ApiError(401, "Authentication token is required!!!");
+        throw new ApiError(401, "Login is required!!!");
     }
 
     // extract bearer token

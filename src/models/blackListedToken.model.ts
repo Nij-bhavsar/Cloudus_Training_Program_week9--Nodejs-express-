@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-// Blacklisted token schema
+// blacklisted token schema
 const blacklistedTokenSchema = new Schema(
     {
         tokenHash: {
@@ -19,13 +19,13 @@ const blacklistedTokenSchema = new Schema(
     }
 );
 
-// Automatically delete expired blacklist records
+// automatically delete expired blacklist records
 blacklistedTokenSchema.index(
     { expiresAt: 1 },
     { expireAfterSeconds: 0 }
 );
 
-// Blacklisted token model
+// blacklisted token model
 const BlacklistedToken = mongoose.model(
     "BlacklistedToken",
     blacklistedTokenSchema
